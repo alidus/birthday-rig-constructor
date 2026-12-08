@@ -6,14 +6,14 @@
 <title>Rig constructor — 120 000 ₽ gaming PC</title>
 <style>
   :root{
-    --paper:#f7f4ed;
-    --paper-2:#f1ece2;
-    --ink:#1b1a17;
-    --tone-2:#565148;
-    --tone-3:#6f6a5e;
-    --rule:#d8d2c4;
-    --rule-2:#b6ae9d;
-    --accent:#8c2f1c;
+    --paper:#171612;
+    --paper-2:#201e19;
+    --ink:#ece8df;
+    --tone-2:#b3aca0;
+    --tone-3:#8f887a;
+    --rule:#3a362c;
+    --rule-2:#4d4739;
+    --accent:#d97a52;
     --s1:15px;
     --s2:19px;
     --s3:27px;
@@ -36,7 +36,7 @@
     font-size:var(--s1);
     line-height:1.45;
   }
-  ::selection{ background:#e6d6cd }
+  ::selection{ background:#4a2c1e; color:var(--ink) }
 
   :focus-visible{ outline:2px solid var(--accent); outline-offset:2px }
 
@@ -103,7 +103,8 @@
     padding:10px 0 3px;
     border-top:1px solid var(--rule-2);
   }
-  .part-name{ font-family:var(--serif); font-size:var(--s2); font-weight:400; white-space:nowrap }
+  .part-name{ font-family:var(--serif); font-size:var(--s2); font-weight:400; white-space:nowrap; margin-right:auto }
+  .part-count{ color:var(--tone-3); font-size:var(--s1); font-family:var(--mono); white-space:nowrap }
   .part-price{
     font-family:var(--mono);
     font-size:var(--s2);
@@ -156,7 +157,7 @@
     white-space:nowrap;
   }
 
-  .opt:has(input:checked){ border-left-color:var(--accent) }
+  .opt:has(input:checked){ background:var(--paper-2); border-left-color:var(--accent) }
   .opt:has(input:checked) .opt-price{ color:var(--accent) }
 
   .opt:has(input:disabled){ cursor:not-allowed; background:transparent }
@@ -180,7 +181,7 @@
     left:0;
     right:0;
     bottom:0;
-    background:var(--paper);
+    background:var(--paper-2);
     border-top:1px solid var(--rule-2);
     transition:border-color 120ms;
     padding-bottom:env(safe-area-inset-bottom);
@@ -191,11 +192,6 @@
     max-width:1120px;
     margin:0 auto;
     padding:11px var(--pad) 13px;
-    display:flex;
-    flex-wrap:wrap;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:4px 28px;
   }
   .sum{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px }
   .total{
@@ -209,38 +205,71 @@
   .delta{ color:var(--tone-2) }
   .delta[data-tone="warn"]{ color:var(--accent) }
 
-  .brk-box{ max-width:100% }
-  .brk-box > summary{
-    color:var(--tone-3);
-    cursor:pointer;
-    width:max-content;
-    padding:4px 0 1px;
+  /* row 2 — every selected part stays visible, hairline separators between
+     cells only: no boxes, no disclosure */
+  .parts{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    margin-top:9px;
   }
-  @media (min-width:560px){ .brk-box > summary{ display:none } }
-
-  .brk{
+  @media (min-width:900px){
+    .parts{ grid-template-columns:repeat(4, minmax(0,1fr)) }
+  }
+  .pcell{
     display:flex;
-    flex-wrap:wrap;
-    gap:3px 18px;
-    font-size:var(--s1);
-    color:var(--tone-3);
-    max-width:100%;
+    align-items:baseline;
+    gap:8px;
+    min-width:0;
+    padding:5px 12px;
+    border-top:1px solid var(--rule);
+    border-left:1px solid var(--rule);
   }
-  .brk-i{ white-space:nowrap }
-  .brk-v{
+  .pcell:nth-child(2n+1){ border-left:0; padding-left:0 }
+  .pcell:nth-child(-n+2){ border-top:0 }
+  @media (min-width:900px){
+    .pcell:nth-child(2n+1){ border-left:1px solid var(--rule); padding-left:12px }
+    .pcell:nth-child(4n+1){ border-left:0; padding-left:0 }
+    .pcell:nth-child(-n+4){ border-top:0 }
+  }
+  .plabel{ color:var(--tone-3); white-space:nowrap }
+  .pname{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:var(--tone-2);
+  }
+  .pprice{
+    margin-left:auto;
     font-family:var(--mono);
     font-variant-numeric:tabular-nums;
     color:var(--tone-2);
+    white-space:nowrap;
   }
-  @media (max-width:759px){ .brk{ justify-content:flex-start } }
 
-  /* one line: total + delta, breakdown behind a closed disclosure */
+  /* narrow: summary keeps one line, the parts grid stays fully visible */
   @media (max-width:559px){
-    .bar-in{ display:block; padding:9px var(--pad) 9px }
+    .bar-in{ padding:9px var(--pad) 9px }
     .sum{ flex-wrap:nowrap; justify-content:space-between; gap:0 8px; width:100% }
     .total{ font-size:var(--s2) }
     .delta{ white-space:nowrap }
     .over{ display:none }
+  }
+
+  /* print: a light sheet the shop can read — the bar joins the document flow */
+  @media print{
+    :root{
+      --paper:#fff;
+      --paper-2:#fff;
+      --ink:#111;
+      --tone-2:#333;
+      --tone-3:#555;
+      --rule:#ccc;
+      --rule-2:#999;
+      --accent:#8c2f1c;
+    }
+    ::selection{ background:transparent; color:inherit }
+    .bar{ position:static }
   }
 </style>
 </head>
@@ -268,10 +297,7 @@
       <span class="over" id="over" hidden>over budget</span>
       <span class="delta" id="delta" data-tone="flat">—</span>
     </div>
-    <details class="brk-box" id="brkBox">
-      <summary>breakdown</summary>
-      <div class="brk" id="brk"></div>
-    </details>
+    <div class="parts" id="parts"></div>
   </div>
 </div>
 
@@ -360,18 +386,16 @@
   var state = Object.assign({}, DEFAULT);
 
   var grid = document.getElementById('grid');
-  var brk = document.getElementById('brk');
+  var partsEl = document.getElementById('parts');
   var noticeEl = document.getElementById('notice');
   var totalEl = document.getElementById('total');
   var deltaEl = document.getElementById('delta');
   var overEl = document.getElementById('over');
   var barEl = document.getElementById('bar');
   var presetsEl = document.getElementById('presets');
-  var brkBox = document.getElementById('brkBox');
-  var narrow = window.matchMedia('(max-width: 559px)');
 
   var ui = {};
-  var brkVal = {};
+  var partCell = {};
 
   function subOf(o){
     return o.note ? o.src + ' · ' + o.note : o.src;
@@ -387,16 +411,20 @@
       nm.className = 'part-name';
       nm.textContent = p.label;
 
+      var ct = document.createElement('span');
+      ct.className = 'part-count';
+
       var pr = document.createElement('span');
       pr.className = 'part-price';
       pr.textContent = money(p.opts[0].price);
 
       lg.appendChild(nm);
+      lg.appendChild(ct);
       lg.appendChild(pr);
 
       var box = document.createElement('div');
       box.className = 'opts';
-      ui[p.id] = { priceEl: pr, rows: {} };
+      ui[p.id] = { priceEl: pr, countEl: ct, rows: {} };
 
       p.opts.forEach(function(o){
         var lb = document.createElement('label');
@@ -446,18 +474,26 @@
     });
   }
 
-  function buildBreakdown(){
+  function buildParts(){
     PARTS.forEach(function(p){
-      var item = document.createElement('span');
-      item.className = 'brk-i';
+      var cell = document.createElement('div');
+      cell.className = 'pcell';
+
       var lab = document.createElement('span');
-      lab.textContent = p.short + ' ';
-      var val = document.createElement('span');
-      val.className = 'brk-v';
-      item.appendChild(lab);
-      item.appendChild(val);
-      brk.appendChild(item);
-      brkVal[p.id] = val;
+      lab.className = 'plabel';
+      lab.textContent = p.short;
+
+      var nm = document.createElement('span');
+      nm.className = 'pname';
+
+      var pr = document.createElement('span');
+      pr.className = 'pprice';
+
+      cell.appendChild(lab);
+      cell.appendChild(nm);
+      cell.appendChild(pr);
+      partsEl.appendChild(cell);
+      partCell[p.id] = { name: nm, price: pr };
     });
   }
 
@@ -522,16 +558,22 @@
     var total = 0;
     PARTS.forEach(function(p){
       var rows = ui[p.id];
+      var unavailable = 0;
       p.opts.forEach(function(o){
         var row = rows.rows[o.id];
         var reason = reasonFor(p.id, o);
+        if (reason) unavailable++;
         row.input.disabled = !!reason;
         row.sub.textContent = reason || subOf(o);
         row.input.checked = (state[p.id] === o.id);
       });
       var chosen = cur(p.id);
       rows.priceEl.textContent = money(chosen.price);
-      brkVal[p.id].textContent = num(chosen.price);
+      rows.countEl.textContent = unavailable
+        ? unavailable + ' of ' + p.opts.length + ' unavailable'
+        : '';
+      partCell[p.id].name.textContent = chosen.name;
+      partCell[p.id].price.textContent = money(chosen.price);
       total += chosen.price;
     });
 
@@ -576,24 +618,18 @@
   });
 
   buildPanels();
-  buildBreakdown();
+  buildParts();
   buildPresets();
   apply('init');
 
   /* the page reserves exactly the bar's measured height, which changes with
-     breakpoint and with the breakdown disclosure */
+     breakpoint as the parts grid reflows */
   function measureBar(){
     var h = Math.round(barEl.getBoundingClientRect().height);
     document.documentElement.style.setProperty('--bar-h', h + 'px');
   }
-  function syncBar(){
-    brkBox.open = !narrow.matches;
-    measureBar();
-  }
   if (window.ResizeObserver) new ResizeObserver(measureBar).observe(barEl);
-  if (narrow.addEventListener) narrow.addEventListener('change', syncBar);
-  else narrow.addListener(syncBar);
-  syncBar();
+  measureBar();
 })();
 </script>
 </body>
