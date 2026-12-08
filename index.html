@@ -30,7 +30,11 @@
   *,*::before,*::after{ box-sizing:border-box }
   [hidden]{ display:none !important }
 
-  html{ -webkit-text-size-adjust:100% }
+  /* focus scrolling stops above the fixed bar, not under it */
+  html{
+    -webkit-text-size-adjust:100%;
+    scroll-padding-bottom:calc(var(--bar-h, 120px) + 16px);
+  }
   body{
     margin:0;
     background:var(--paper);
@@ -93,6 +97,8 @@
 
   /* the caption that tells the reader what the percentage is a percentage of */
   .legend{ margin:0 0 10px; color:var(--tone-3); font-size:var(--s0) }
+  /* what the row order means, in the same voice as the legend */
+  .axis{ margin:0 0 10px; color:var(--tone-3); font-size:var(--s0) }
 
   /* ---- panels ---- */
   .grid{ display:grid; grid-template-columns:1fr; gap:0 52px; align-items:start }
@@ -161,7 +167,7 @@
 
   /* performance cluster: sits immediately left of the price. A bar only where
      the index file gives a percentage; its own metric everywhere else. The
-     track is a tone the eye can actually find; the fill stays --tone-3. */
+     track is --rule-2 so the --tone-2 fill reads as a shape, not a smudge. */
   .opt-perf{
     display:grid;
     grid-template-columns:auto auto;
@@ -182,9 +188,9 @@
     flex:none;
     width:48px;
     height:6px;
-    background:var(--track);
+    background:var(--rule-2);
   }
-  .pfill{ display:block; height:6px; background:var(--tone-3) }
+  .pfill{ display:block; height:6px; background:var(--tone-2) }
   .pnum,
   .pmetric{
     font-family:var(--mono);
@@ -247,7 +253,8 @@
     background:var(--paper-2);
     font-size:var(--s0);
     line-height:1.4;
-    pointer-events:none;
+    pointer-events:auto;   /* the pointer must be able to rest on the tip itself */
+    cursor:default;
   }
   .tip-row{
     display:grid;
@@ -262,7 +269,18 @@
     white-space:nowrap;
     text-align:right;
   }
-  .tip-ev{ color:var(--tone-3); white-space:nowrap }
+  /* a source footnote, not a control: plain text, no chrome, no hit target */
+  .tip-ev{
+    color:var(--tone-3);
+    font-family:var(--mono);
+    font-size:var(--s0);
+    white-space:nowrap;
+    border:0;
+    background:none;
+    padding:0;
+    border-radius:0;
+    cursor:default;
+  }
   .tip-note{ color:var(--tone-3); margin-top:5px }
 
   .shot{
@@ -304,7 +322,7 @@
     padding:11px var(--pad) 13px;
   }
   .sum{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px }
-  .sum-label{ color:var(--tone-3); font-size:var(--s0) }
+  .sum-label{ color:var(--tone-2); font-size:var(--s0) }
   .total{
     font-family:var(--mono);
     font-size:var(--s3);
@@ -313,7 +331,7 @@
     color:var(--accent);
   }
   .budget{
-    color:var(--tone-3);
+    color:var(--tone-2);
     font-family:var(--mono);
     font-size:var(--s0);
     font-variant-numeric:tabular-nums;
@@ -332,9 +350,12 @@
     .parts{ grid-template-columns:repeat(4, minmax(0,1fr)) }
   }
   .pcell{
-    display:flex;
-    align-items:baseline;
-    gap:8px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"label price" "name name";
+    align-items:start;
+    column-gap:12px;
+    row-gap:2px;
     min-width:0;
     padding:5px 12px;
     border-top:1px solid var(--rule);
@@ -347,24 +368,28 @@
     .pcell:nth-child(4n+1){ border-left:0; padding-left:0 }
     .pcell:nth-child(-n+4){ border-top:0 }
   }
-  .plabel{ color:var(--tone-3); white-space:nowrap; font-size:var(--s0) }
+  .plabel{ grid-area:label; color:var(--tone-2); white-space:nowrap; font-size:var(--s0); line-height:20px }
+  /* row 2 spans the cell; two lines are reserved so a short and a long name
+     leave the cell the same height and a re-pick never moves the row edge */
   .pname{
+    grid-area:name;
+    align-self:start;
     min-width:0;
+    min-height:2.6em;
     color:var(--tone-2);
-    display:-webkit-box;
-    -webkit-line-clamp:2;
-    -webkit-box-orient:vertical;
-    overflow:hidden;
     line-height:1.3;
+    overflow-wrap:break-word;
   }
   .pprice{
-    margin-left:auto;
+    grid-area:price;
+    justify-self:end;
     font-family:var(--mono);
     font-variant-numeric:tabular-nums;
-    color:var(--tone-2);
+    color:var(--ink);
     white-space:nowrap;
+    line-height:20px;
+    text-align:right;
   }
-  @media (max-width:899px){ .pprice{ display:none } }
 
   /* narrow: summary keeps one line, the parts grid stays fully visible */
   @media (max-width:559px){
@@ -375,7 +400,22 @@
     .delta{ white-space:nowrap }
     .part-name,
     .part-price{ font-size:var(--s1) }
+    /* the reason wraps on a phone; two lines are reserved so a re-pick
+       never changes the stack height */
+    .opt-sub{
+      display:-webkit-box;
+      -webkit-box-orient:vertical;
+      -webkit-line-clamp:2;
+      white-space:normal;
+      overflow-wrap:break-word;
+      min-height:calc(2 * 1.35em);
+    }
     .pname{ font-size:var(--s0) }
+    /* the label and a five-digit price share one 151 px column on a phone */
+    .pcell{ column-gap:8px }
+    .pprice{ font-size:var(--s0) }
+    .plabel,
+    .pprice{ line-height:18px }
     /* the reason and the notice get two lines instead of a truncation */
     .notice{
       white-space:normal;
@@ -468,7 +508,7 @@
               first; g='page' means the price was read on the product card,
               anything else came from search output. */
   var PARTS = [
-    { id:'cpu', label:'Процессор', short:'процессор', opts:[
+    { id:'cpu', label:'Процессор', short:'процессор', axis:'по игровому индексу', opts:[
       { id:'r5-7500f', ord:1, nick:'Ryzen 5 7500F', name:'AMD Ryzen 5 7500F', price:12682, socket:'AM5',
         spec:'6 ядер / 12 потоков · 3,7–5,0 ГГц · 65 Вт', perf:{ v:100 },
         offers:[ {s:'XCOM',p:12682,g:'search'}, {s:'KNS',p:12944,g:'page'}, {s:'Citilink',p:12990,g:'search'}, {s:'NIX',p:15107,g:'search'} ] },
@@ -485,7 +525,7 @@
         spec:'6 ядер / 12 потоков · 3,5–4,4 ГГц · 65 Вт', perf:{ v:85, range:'85–87' },
         offers:[ {s:'Citilink',p:10990,g:'search'}, {s:'Onlinetrade',p:11049,g:'search'}, {s:'XCOM',p:11468,g:'search'}, {s:'KNS',p:11802,g:'page'} ] }
     ]},
-    { id:'board', label:'Материнская плата', short:'плата', opts:[
+    { id:'board', label:'Материнская плата', short:'плата', axis:'по процессору, который открывает, затем по цене', opts:[
       { id:'a620m-h', ord:1, nick:'A620M H', name:'Gigabyte A620M H', price:8110,
         socket:'AM5', mem:'DDR5', spec:'AM5 · A620 · DDR5 · mATX',
         offers:[ {s:'Citilink',p:8110,g:'search'} ] },
@@ -499,21 +539,21 @@
         socket:'LGA1700', mem:'DDR4', spec:'LGA1700 · H610 · DDR4 · mATX',
         offers:[ {s:'Onlinetrade',p:6025,g:'search'}, {s:'Pc-arena',p:6140,g:'search'}, {s:'Citilink',p:6400,g:'search'}, {s:'Regard',p:6510,g:'search'} ] }
     ]},
-    { id:'ram', label:'Память', short:'память', opts:[
-      { id:'ddr4-32', ord:1, nick:'FURY Beast 3200 32 ГБ', name:'Kingston FURY Beast DDR4-3200 32 ГБ (2×16)', price:45490,
-        mem:'DDR4', speed:'3200', spec:'32 ГБ (2×16) · DDR4-3200', metric:'32 ГБ · DDR4-3200',
-        offers:[ {s:'Regard',p:45490,g:'search'}, {s:'Citilink',p:45990,g:'search'}, {s:'Onlinetrade',p:47100,g:'search'}, {s:'KNS',p:49842,g:'search'} ] },
-      { id:'ddr5-32', ord:2, nick:'FURY Beast 6000 32 ГБ', name:'Kingston FURY Beast DDR5-6000 32 ГБ (2×16)', price:69990,
+    { id:'ram', label:'Память', short:'память', axis:'по объёму, затем по частоте', opts:[
+      { id:'ddr5-32', ord:1, nick:'FURY Beast 6000 32 ГБ', name:'Kingston FURY Beast DDR5-6000 32 ГБ (2×16)', price:69990,
         mem:'DDR5', speed:'6000', spec:'32 ГБ (2×16) · DDR5-6000', metric:'32 ГБ · DDR5-6000',
         offers:[ {s:'Regard',p:69990,g:'search'} ] },
-      { id:'ddr5-16', ord:3, nick:'FURY Beast 5600 16 ГБ', name:'Kingston FURY Beast DDR5-5600 16 ГБ (2×8)', price:38380,
-        mem:'DDR5', speed:'5600', spec:'16 ГБ (2×8) · DDR5-5600', metric:'16 ГБ · DDR5-5600',
-        offers:[ {s:'Regard',p:38380,g:'search'}, {s:'Onlinetrade',p:38449,g:'search'} ] },
+      { id:'ddr4-32', ord:2, nick:'FURY Beast 3200 32 ГБ', name:'Kingston FURY Beast DDR4-3200 32 ГБ (2×16)', price:51980,
+        mem:'DDR4', speed:'3200', spec:'32 ГБ (2×16) · DDR4-3200', metric:'32 ГБ · DDR4-3200',
+        offers:[ {s:'Regard',p:51980,g:'page'} ] },
+      { id:'ddr5-16', ord:3, nick:'FURY Beast 5600 16 ГБ', name:'Kingston FURY Beast DDR5-5600 16 ГБ (2×8)', price:36990,
+        mem:'DDR5', speed:'5600', spec:'16 ГБ (2×8) · DDR5-5600 · KF556C36BBEK2-16', metric:'16 ГБ · DDR5-5600',
+        offers:[ {s:'Regard',p:36990,g:'page'} ] },
       { id:'ddr4-16', ord:4, nick:'Patriot 3200 16 ГБ', name:'Patriot Signature DDR4-3200 16 ГБ (2×8)', price:13599,
         mem:'DDR4', speed:'3200', spec:'16 ГБ (2×8) · DDR4-3200', metric:'16 ГБ · DDR4-3200',
         offers:[ {s:'Onlinetrade',p:13599,g:'search'} ] }
     ]},
-    { id:'gpu', label:'Видеокарта', short:'видеокарта', opts:[
+    { id:'gpu', label:'Видеокарта', short:'видеокарта', axis:'по игровому индексу', opts:[
       { id:'rtx5060ti-16', ord:1, name:'GeForce RTX 5060 Ti 16 ГБ', price:84999,
         spec:'16 ГБ GDDR7 · 128 бит · БП 600 Вт', perf:{ v:100 }, rt:100,
         offers:[ {s:'DNS',p:84999,g:'search'}, {s:'KNS',p:94160,g:'page'}, {s:'Фабрика ПК',p:104490,g:'search'}, {s:'Regard',p:109990,g:'search'} ] },
@@ -527,10 +567,10 @@
         spec:'8 ГБ GDDR7 · 128 бит · БП 550 Вт', perf:{ v:86 }, rt:66,
         offers:[ {s:'Regard',p:64350,g:'page'}, {s:'Citilink',p:79730,g:'search'}, {s:'Onlinetrade',p:94250,g:'search'} ] }
     ]},
-    { id:'ssd', label:'Накопитель', short:'накопитель', opts:[
-      { id:'990evo-1tb', ord:1, name:'Samsung 990 EVO Plus 1 ТБ', price:20493,
+    { id:'ssd', label:'Накопитель', short:'накопитель', axis:'по скорости чтения', opts:[
+      { id:'990evo-1tb', ord:1, name:'Samsung 990 EVO Plus 1 ТБ', price:24360,
         spec:'1 ТБ · PCIe 4.0 · 7' + THIN + '150 МБ/с', metric:'7' + THIN + '150 МБ/с',
-        offers:[ {s:'KNS СПб',p:20493,g:'search'}, {s:'Citilink',p:23990,g:'search'}, {s:'Regard',p:24360,g:'search'}, {s:'Onlinetrade',p:24499,g:'search'} ] },
+        offers:[ {s:'Regard',p:24360,g:'page'} ] },
       { id:'legend900-1tb', ord:2, name:'ADATA Legend 900 1 ТБ', price:18468,
         spec:'1 ТБ · PCIe 4.0 · 7' + THIN + '000 МБ/с', metric:'7' + THIN + '000 МБ/с',
         offers:[ {s:'KNS',p:18468,g:'search'}, {s:'Regard',p:18540,g:'search'}, {s:'e2e4',p:21300,g:'search'} ] },
@@ -541,7 +581,7 @@
         spec:'500 ГБ · PCIe 4.0 · 5' + THIN + '000 МБ/с', metric:'5' + THIN + '000 МБ/с',
         offers:[ {s:'Citilink',p:9990,g:'search'}, {s:'KNS',p:10748,g:'search'}, {s:'Onlinetrade',p:11249,g:'search'} ] }
     ]},
-    { id:'psu', label:'Блок питания', short:'БП', opts:[
+    { id:'psu', label:'Блок питания', short:'БП', axis:'по мощности, затем по 80 PLUS', opts:[
       { id:'pf650', ord:1, name:'DeepCool PF650', price:3899,
         spec:'650 Вт · 80+ Standard · 52 А · 4× PCIe 8-pin', metric:'650 Вт',
         offers:[ {s:'DNS',p:3899,g:'search'}, {s:'28bit',p:3990,g:'search'}, {s:'KNS',p:4079,g:'search'}, {s:'Regard',p:4300,g:'search'} ] },
@@ -549,18 +589,18 @@
         spec:'650 Вт · 80+ Standard · 52 А · 2× PCIe 8-pin', metric:'650 Вт',
         offers:[ {s:'iPioneer',p:3068,g:'search'} ] }
     ]},
-    { id:'cooler', label:'Охлаждение', short:'охлаждение', opts:[
-      { id:'af36', ord:1, name:'Arctic Freezer 36', price:3120,
-        spec:'Freezer 36 CO, 3' + THIN + '120 ₽ · OLDI', metric:'нет данных',
-        offers:[ {s:'OLDI',p:3120,g:'search'}, {s:'KNS',p:3154,g:'search'} ] },
-      { id:'ag400', ord:2, name:'DeepCool AG400', price:1452,
+    { id:'cooler', label:'Охлаждение', short:'охлаждение', axis:'по паспортной мощности; Arctic TDP не публикует', opts:[
+      { id:'ag400', ord:1, name:'DeepCool AG400', price:1452,
         spec:'башня · 220 Вт · 150 мм', metric:'220 Вт',
         offers:[ {s:'GarantComputers',p:1452,g:'search'}, {s:'CompDay',p:1470,g:'search'}, {s:'netshopping',p:1660,g:'search'}, {s:'KNS',p:1745,g:'search'} ] },
-      { id:'se224', ord:3, name:'ID-Cooling SE-224-XTS', price:1770,
+      { id:'se224', ord:2, name:'ID-Cooling SE-224-XTS', price:1770,
         spec:'башня · 220 Вт · 154 мм', metric:'220 Вт',
-        offers:[ {s:'OLDI',p:1770,g:'search'}, {s:'Regard',p:2110,g:'search'} ] }
+        offers:[ {s:'OLDI',p:1770,g:'search'}, {s:'Regard',p:2110,g:'search'} ] },
+      { id:'af36', ord:3, name:'Arctic Freezer 36', price:3282,
+        spec:'башня · 159 мм · CO', metric:'нет данных',
+        offers:[ {s:'KNS',p:3282,g:'page'} ] }
     ]},
-    { id:'case', label:'Корпус', short:'корпус', opts:[
+    { id:'case', label:'Корпус', short:'корпус', axis:'по числу вентиляторов, затем по длине видеокарты', opts:[
       { id:'cg580', ord:1, name:'DeepCool CG580 4F V2', price:6160,
         spec:'ATX/mATX · 4 вентилятора · стекло', metric:'4 вент.', img:'img/case-deepcool-cg580.webp',
         offers:[ {s:'Regard',p:6160,g:'search'} ] },
@@ -570,9 +610,9 @@
       { id:'cc550', ord:3, name:'DeepCool CC550 4F', price:4170,
         spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-deepcool-cc550.webp',
         offers:[ {s:'Regard',p:4170,g:'search'} ] },
-      { id:'z-i3', ord:4, name:'Zalman i3 Neo ARGB V2', price:5199,
+      { id:'z-i3', ord:4, name:'Zalman i3 Neo ARGB V2', price:7160,
         spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-zalman-i3-neo.webp',
-        offers:[ {s:'KNS',p:5199,g:'search'}, {s:'hardcomp',p:5280,g:'search'}, {s:'netshopping',p:5540,g:'search'}, {s:'Regard',p:5750,g:'search'} ] },
+        offers:[ {s:'Onlinetrade',p:7160,g:'page'} ] },
       { id:'rare-m2', ord:5, name:'Ardor Gaming Rare M2 ARGB', price:4999,
         spec:'E-ATX/ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-ardor-rare-m2.webp',
         offers:[ {s:'DNS',p:4999,g:'search'}, {s:'iPioneer',p:5486,g:'search'}, {s:'ProDevice',p:5990,g:'search'} ] },
@@ -593,13 +633,13 @@
     ssd:'nv3-1tb', psu:'pf650', cooler:'ag400', case:'z-i3'
   };
 
-  /* Ближе к 120 000 — the closest set the real prices allow without going over:
-     119 982 ₽, 18 ₽ short of the budget. */
+  /* Ближе к 120 000 — the closest set the real prices allow; after the
+     2026-12 price pass it lands at 118 304 ₽, 1 696 ₽ under the budget. */
   var PRESETS = [
     { label:'Лучшая', set:DEFAULT },
     { label:'Ближе к 120 000', set:{
-        cpu:'i5-12400f', board:'b760m-ds3h', ram:'ddr4-16', gpu:'rtx5060-8',
-        ssd:'nv3-500', psu:'stc650', cooler:'af36', case:'airface' } },
+        cpu:'i5-14400f', board:'h610m-e', ram:'ddr4-16', gpu:'rtx5060-8',
+        ssd:'nv3-500', psu:'pf650', cooler:'ag400', case:'rare-m2' } },
     { label:'AM5 + DDR5', set:Object.assign({}, DEFAULT, { cpu:'r5-7500f', board:'a620m-h', ram:'ddr5-16' }) },
     { label:'Бюджет', set:{
         cpu:'i5-12400f', board:'h610m-e', ram:'ddr4-16', gpu:'rtx5060-8',
@@ -656,6 +696,12 @@
   var openTip = null, pinnedTip = null;
   var openShot = null, pinnedShot = null;
 
+  /* The tip stays up while the pointer is over the price or over the tip
+     itself, or while the price holds focus. Leaving both closes it after a
+     short grace period, so a diagonal path from the price to the tip holds. */
+  var tipTimer = 0, tipHover = false, tipFocus = false;
+  var TIP_CLOSE_MS = 140;
+
   function placeTip(tip, anchor){
     var r = anchor.getBoundingClientRect();
     var row = anchor.closest('.opt').getBoundingClientRect();
@@ -664,27 +710,48 @@
     var vw = window.innerWidth, vh = window.innerHeight;
     var left = Math.min(r.right - w, vw - w - m);
     if (left < m) left = m;
-    var top = row.top - h - 6;
-    if (top < m) top = row.bottom + 6;
+    /* flush: the tip's own offset leaves no dead band between row and tip */
+    var top = row.top - h;
+    if (top < m) top = row.bottom;
     if (top + h > vh - m) top = Math.max(m, vh - h - m);
     tip.style.left = Math.round(left) + 'px';
     tip.style.top = Math.round(top) + 'px';
   }
 
+  function cancelTipClose(){
+    if (tipTimer){ clearTimeout(tipTimer); tipTimer = 0; }
+  }
+  function settleTip(){
+    cancelTipClose();
+    tipTimer = setTimeout(function(){
+      tipTimer = 0;
+      if (tipHover || tipFocus || pinnedTip) return;
+      hideTip();
+    }, TIP_CLOSE_MS);
+  }
+
   function showTip(tip, anchor){
+    cancelTipClose();
     if (openTip === tip) return;
-    hideTip();
+    if (openTip) openTip.hidden = true;
+    hideShot();                     /* one popover at a time */
     tip.hidden = false;
     tip.style.left = '0px';
     tip.style.top = '0px';
     placeTip(tip, anchor);
     openTip = tip;
+    pinnedTip = null;
+    tipHover = false;
+    tipFocus = false;
   }
   function hideTip(){
+    cancelTipClose();
+    tipHover = false;
+    tipFocus = false;
+    pinnedTip = null;
     if (!openTip) return;
     openTip.hidden = true;
     openTip = null;
-    pinnedTip = null;
   }
 
   function placeShot(sheet, row){
@@ -707,6 +774,7 @@
 
   function showShot(o){
     if (!o.sheet) return;
+    hideTip();                      /* one popover at a time */
     if (openShot === o.sheet) return;
     hideShot();
     o.sheet.hidden = false;
@@ -740,14 +808,39 @@
   }
 
   function bindTip(priceEl, tip){
-    priceEl.addEventListener('mouseenter', function(){ showTip(tip, priceEl); });
-    priceEl.addEventListener('mouseleave', function(){ if (pinnedTip !== tip) hideTip(); });
-    priceEl.addEventListener('focus', function(){ showTip(tip, priceEl); });
-    priceEl.addEventListener('blur', function(){ if (pinnedTip !== tip) hideTip(); });
+    priceEl.addEventListener('pointerenter', function(e){
+      if (e.pointerType === 'touch') return;
+      showTip(tip, priceEl);
+      tipHover = true;
+    });
+    priceEl.addEventListener('pointerleave', function(e){
+      if (e.pointerType === 'touch') return;
+      tipHover = false;
+      if (openTip === tip) settleTip();
+    });
+    /* the tip is a hover bridge: entering it keeps the sheet up */
+    tip.addEventListener('pointerenter', function(e){
+      if (e.pointerType === 'touch' || openTip !== tip) return;
+      tipHover = true;
+      cancelTipClose();
+    });
+    tip.addEventListener('pointerleave', function(e){
+      if (e.pointerType === 'touch' || openTip !== tip) return;
+      tipHover = false;
+      settleTip();
+    });
+    priceEl.addEventListener('focus', function(){
+      showTip(tip, priceEl);
+      tipFocus = true;
+    });
+    priceEl.addEventListener('blur', function(){
+      tipFocus = false;
+      if (openTip === tip) settleTip();
+    });
     priceEl.addEventListener('click', function(e){
       e.preventDefault();           /* a tap on the price reads it, it does not pick the row */
       if (pinnedTip === tip) hideTip();
-      else { pinnedTip = tip; showTip(tip, priceEl); }
+      else { showTip(tip, priceEl); pinnedTip = tip; tipHover = true; }
     });
   }
 
@@ -779,6 +872,9 @@
       lg.appendChild(nm);
       lg.appendChild(ct);
       lg.appendChild(pr);
+
+      /* the axis is stated once per group, so the order is not a guess */
+      var ax = el('p', 'axis', p.axis);
 
       var box = el('div', 'opts');
       ui[p.id] = { priceEl: pr, countEl: ct, rows: {} };
@@ -844,9 +940,18 @@
         ui[p.id].rows[o.id] = { input: inp, sub: subEl };
 
         if (o.img){
-          lb.addEventListener('mouseenter', function(){ showShot(o); });
-          lb.addEventListener('mouseleave', function(){ if (pinnedShot !== o.id) hideShot(); });
-          lb.addEventListener('focusin', function(){ showShot(o); });
+          lb.addEventListener('pointerenter', function(e){
+            if (e.pointerType === 'touch') return;
+            showShot(o);
+          });
+          lb.addEventListener('pointerleave', function(e){
+            if (e.pointerType === 'touch') return;
+            if (pinnedShot !== o.id) hideShot();
+          });
+          lb.addEventListener('focusin', function(e){
+            if (e.target.closest('.opt-price')) return;  /* the price owns its tooltip */
+            showShot(o);
+          });
           lb.addEventListener('focusout', function(e){
             if (lb.contains(e.relatedTarget)) return;
             if (pinnedShot !== o.id) hideShot();
@@ -855,6 +960,7 @@
       });
 
       fs.appendChild(lg);
+      fs.appendChild(ax);
       fs.appendChild(box);
       grid.appendChild(fs);
     });
@@ -1009,7 +1115,7 @@
   });
   document.addEventListener('pointerdown', function(e){
     var t = e.target;
-    if (openTip && pinnedTip && !t.closest('.opt-price')) hideTip();
+    if (openTip && pinnedTip && !t.closest('.opt-price') && !t.closest('.tip')) hideTip();
     if (openShot && pinnedShot && !t.closest('.opt') && !t.closest('.shot')) hideShot();
   });
   window.addEventListener('resize', function(){ hideTip(); hideShot(); });
