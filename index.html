@@ -525,14 +525,14 @@
         spec:'6 ядер / 12 потоков · 3,5–4,4 ГГц · 65 Вт', perf:{ v:85, range:'85–87' },
         offers:[ {s:'Citilink',p:10990,g:'search'}, {s:'Onlinetrade',p:11049,g:'search'}, {s:'XCOM',p:11468,g:'search'}, {s:'KNS',p:11802,g:'page'} ] }
     ]},
-    { id:'board', label:'Материнская плата', short:'плата', axis:'по процессору, который открывает, затем по цене', opts:[
+    { id:'board', label:'Материнская плата', short:'плата', axis:'по процессору, который открывает', opts:[
       { id:'a620m-h', ord:1, nick:'A620M H', name:'Gigabyte A620M H', price:8110,
         socket:'AM5', mem:'DDR5', spec:'AM5 · A620 · DDR5 · mATX',
         offers:[ {s:'Citilink',p:8110,g:'search'} ] },
-      { id:'b760m-ds3h', ord:2, nick:'B760M DS3H DDR4', name:'Gigabyte B760M DS3H DDR4', price:8330,
+      { id:'b760m-ds3h', ord:3, nick:'B760M DS3H DDR4', name:'Gigabyte B760M DS3H DDR4', price:8330,
         socket:'LGA1700', mem:'DDR4', spec:'LGA1700 · B760 · DDR4 · mATX',
         offers:[ {s:'CompDay',p:8330,g:'search'}, {s:'Citilink',p:9280,g:'search'}, {s:'Onlinetrade',p:9450,g:'search'}, {s:'KNS',p:9570,g:'search'} ] },
-      { id:'b550m-vdh', ord:3, nick:'B550M PRO-VDH', name:'MSI B550M PRO-VDH', price:10790,
+      { id:'b550m-vdh', ord:2, nick:'B550M PRO-VDH', name:'MSI B550M PRO-VDH', price:10790,
         socket:'AM4', mem:'DDR4', spec:'AM4 · B550 · DDR4 · mATX',
         offers:[ {s:'KNS',p:10790,g:'search'}, {s:'DNS',p:10999,g:'search'} ] },
       { id:'h610m-e', ord:4, nick:'PRO H610M-E DDR4', name:'MSI PRO H610M-E DDR4', price:6025,
@@ -557,9 +557,9 @@
       { id:'rtx5060ti-16', ord:1, name:'GeForce RTX 5060 Ti 16 ГБ', price:84999,
         spec:'16 ГБ GDDR7 · 128 бит · БП 600 Вт', perf:{ v:100 }, rt:100,
         offers:[ {s:'DNS',p:84999,g:'search'}, {s:'KNS',p:94160,g:'page'}, {s:'Фабрика ПК',p:104490,g:'search'}, {s:'Regard',p:109990,g:'search'} ] },
-      { id:'rtx5060ti-8', ord:2, name:'GeForce RTX 5060 Ti 8 ГБ', price:67680,
+      { id:'rtx5060ti-8', ord:2, name:'Palit RTX 5060 Ti RiTONA OC', price:71990,
         spec:'8 ГБ GDDR7 · 128 бит · БП 600 Вт', perf:{ v:99 }, rt:76,
-        offers:[ {s:'KNS',p:67680,g:'page'}, {s:'Regard',p:74990,g:'search'}, {s:'Onlinetrade',p:79999,g:'search'}, {s:'Citilink',p:82840,g:'search'} ] },
+        offers:[ {s:'Regard',p:71990,g:'page'}, {s:'Onlinetrade',p:79999,g:'search'}, {s:'Citilink',p:82840,g:'search'} ] },
       { id:'rx9060xt-16', ord:3, name:'Radeon RX 9060 XT 16 ГБ', price:87990,
         spec:'16 ГБ GDDR6 · 128 бит · БП 450 Вт', perf:{ v:95 }, rt:96,
         offers:[ {s:'Regard',p:87990,g:'page'}, {s:'Ozon',p:89730,g:'search'}, {s:'KNS',p:97061,g:'search'} ] },
@@ -571,9 +571,9 @@
       { id:'990evo-1tb', ord:1, name:'Samsung 990 EVO Plus 1 ТБ', price:24360,
         spec:'1 ТБ · PCIe 4.0 · 7' + THIN + '150 МБ/с', metric:'7' + THIN + '150 МБ/с',
         offers:[ {s:'Regard',p:24360,g:'page'} ] },
-      { id:'legend900-1tb', ord:2, name:'ADATA Legend 900 1 ТБ', price:18468,
+      { id:'legend900-1tb', ord:2, name:'ADATA Legend 900 1 ТБ', price:18540,
         spec:'1 ТБ · PCIe 4.0 · 7' + THIN + '000 МБ/с', metric:'7' + THIN + '000 МБ/с',
-        offers:[ {s:'KNS',p:18468,g:'search'}, {s:'Regard',p:18540,g:'search'}, {s:'e2e4',p:21300,g:'search'} ] },
+        offers:[ {s:'Regard',p:18540,g:'page'}, {s:'KNS',p:18781,g:'search'}, {s:'e2e4',p:21300,g:'search'} ] },
       { id:'nv3-1tb', ord:3, name:'Kingston NV3 1 ТБ', price:14990,
         spec:'1 ТБ · PCIe 4.0 · 6' + THIN + '000 МБ/с', metric:'6' + THIN + '000 МБ/с',
         offers:[ {s:'Citilink',p:14990,g:'search'}, {s:'KNS СПб',p:16185,g:'search'}, {s:'Onlinetrade',p:16200,g:'search'}, {s:'Regard',p:16490,g:'search'} ] },
@@ -596,24 +596,24 @@
       { id:'se224', ord:2, name:'ID-Cooling SE-224-XTS', price:1770,
         spec:'башня · 220 Вт · 154 мм', metric:'220 Вт',
         offers:[ {s:'OLDI',p:1770,g:'search'}, {s:'Regard',p:2110,g:'search'} ] },
-      { id:'af36', ord:3, name:'Arctic Freezer 36', price:3282,
+      { id:'af36', ord:3, name:'Arctic Freezer 36', price:3172,
         spec:'башня · 159 мм · CO', metric:'нет данных',
-        offers:[ {s:'KNS',p:3282,g:'page'} ] }
+        offers:[ {s:'KNS',p:3172,g:'page'} ] }
     ]},
     { id:'case', label:'Корпус', short:'корпус', axis:'по числу вентиляторов, затем по длине видеокарты', opts:[
       { id:'cg580', ord:1, name:'DeepCool CG580 4F V2', price:6160,
         spec:'ATX/mATX · 4 вентилятора · стекло', metric:'4 вент.', img:'img/case-deepcool-cg580.webp',
         offers:[ {s:'Regard',p:6160,g:'search'} ] },
-      { id:'airface', ord:2, name:'Cougar Airface Pure Pro', price:5600,
+      { id:'airface', ord:5, name:'Cougar Airface Pure Pro', price:5600,
         spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-cougar-airface.webp',
         offers:[ {s:'Digital-Max',p:5600,g:'search'} ] },
-      { id:'cc550', ord:3, name:'DeepCool CC550 4F', price:4170,
+      { id:'cc550', ord:4, name:'DeepCool CC550 4F', price:4170,
         spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-deepcool-cc550.webp',
         offers:[ {s:'Regard',p:4170,g:'search'} ] },
-      { id:'z-i3', ord:4, name:'Zalman i3 Neo ARGB V2', price:7160,
+      { id:'z-i3', ord:2, name:'Zalman i3 Neo ARGB V2', price:5750,
         spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-zalman-i3-neo.webp',
-        offers:[ {s:'Onlinetrade',p:7160,g:'page'} ] },
-      { id:'rare-m2', ord:5, name:'Ardor Gaming Rare M2 ARGB', price:4999,
+        offers:[ {s:'Regard',p:5750,g:'page'}, {s:'Onlinetrade',p:7160,g:'search'} ] },
+      { id:'rare-m2', ord:3, name:'Ardor Gaming Rare M2 ARGB', price:4999,
         spec:'E-ATX/ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-ardor-rare-m2.webp',
         offers:[ {s:'DNS',p:4999,g:'search'}, {s:'iPioneer',p:5486,g:'search'}, {s:'ProDevice',p:5990,g:'search'} ] },
       { id:'lianli-a3', ord:6, name:'Lian Li A3-mATX', price:6530,
@@ -701,6 +701,9 @@
      short grace period, so a diagonal path from the price to the tip holds. */
   var tipTimer = 0, tipHover = false, tipFocus = false;
   var TIP_CLOSE_MS = 140;
+  /* scroll offset when the popover was placed: a scroll event that only
+     delivers the offset the popover opened at must not close it */
+  var popScrollX = 0, popScrollY = 0;
 
   function placeTip(tip, anchor){
     var r = anchor.getBoundingClientRect();
@@ -740,6 +743,8 @@
     tip.style.top = '0px';
     placeTip(tip, anchor);
     openTip = tip;
+    popScrollX = window.scrollX;
+    popScrollY = window.scrollY;
     pinnedTip = null;
     tipHover = false;
     tipFocus = false;
@@ -782,6 +787,8 @@
     o.sheet.style.top = '0px';
     placeShot(o.sheet, o.rowEl.getBoundingClientRect());
     openShot = o.sheet;
+    popScrollX = window.scrollX;
+    popScrollY = window.scrollY;
   }
   function hideShot(){
     if (!openShot) return;
@@ -1119,6 +1126,13 @@
     if (openShot && pinnedShot && !t.closest('.opt') && !t.closest('.shot')) hideShot();
   });
   window.addEventListener('resize', function(){ hideTip(); hideShot(); });
+  /* a fixed-position popover would stay put while its row scrolls away */
+  window.addEventListener('scroll', function(){
+    if (!openTip && !openShot) return;
+    if (window.scrollX === popScrollX && window.scrollY === popScrollY) return;
+    hideTip();
+    hideShot();
+  }, { passive: true });
   if (narrow.addEventListener) narrow.addEventListener('change', function(){ updateDelta(lastTotal); });
 
   sortOptions();
