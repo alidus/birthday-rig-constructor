@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rig constructor — 120 000 ₽ gaming PC</title>
+<title>Конструктор сборки — ПК за 120 000 ₽</title>
 <style>
   :root{
     --paper:#171612;
@@ -14,6 +14,7 @@
     --rule:#3a362c;
     --rule-2:#4d4739;
     --accent:#d97a52;
+    --s0:12.5px;
     --s1:15px;
     --s2:19px;
     --s3:27px;
@@ -39,11 +40,6 @@
   ::selection{ background:#4a2c1e; color:var(--ink) }
 
   :focus-visible{ outline:2px solid var(--accent); outline-offset:2px }
-
-  .vh{
-    position:absolute; width:1px; height:1px; margin:-1px; padding:0;
-    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
-  }
 
   /* bottom padding tracks the measured bar height so the last row and the
      footnote are never trapped behind it at the end of the page */
@@ -76,12 +72,20 @@
   .presets button:hover{ color:var(--ink); border-color:var(--tone-2) }
   .presets button[aria-pressed="true"]{ color:var(--accent); border-color:var(--accent) }
 
+  /* a fixed slot: its height never changes, so the grid below never moves
+     when a compatibility notice appears or clears. One line, always. */
   .notice{
     margin:0 0 24px;
     padding:2px 0 2px 12px;
-    border-left:3px solid var(--accent);
+    min-height:calc(1.45em + 4px);
+    line-height:1.45;
+    border-left:3px solid transparent;
     color:var(--ink);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
   }
+  .notice[data-empty="false"]{ border-left-color:var(--accent) }
 
   /* ---- panels ---- */
   .grid{ display:grid; grid-template-columns:1fr; gap:0 52px; align-items:start }
@@ -104,7 +108,7 @@
     border-top:1px solid var(--rule-2);
   }
   .part-name{ font-family:var(--serif); font-size:var(--s2); font-weight:400; white-space:nowrap; margin-right:auto }
-  .part-count{ color:var(--tone-3); font-size:var(--s1); font-family:var(--mono); white-space:nowrap }
+  .part-count{ color:var(--tone-3); font-size:var(--s0); font-family:var(--mono); white-space:nowrap }
   .part-price{
     font-family:var(--mono);
     font-size:var(--s2);
@@ -114,10 +118,10 @@
 
   .opt{
     display:grid;
-    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-columns:auto minmax(0,1fr) auto auto;
     column-gap:12px;
     align-items:center;
-    min-height:48px;
+    min-height:62px;
     padding:5px 2px 5px 9px;
     border-top:1px solid var(--rule);
     border-left:3px solid transparent;
@@ -136,8 +140,42 @@
   }
 
   .opt-text{ display:flex; flex-direction:column; min-width:0 }
-  .opt-name{ font-weight:600; line-height:1.3 }
-  .opt-sub{ color:var(--tone-3); line-height:1.35 }
+  .opt-name{ display:flex; align-items:baseline; gap:4px; min-width:0; font-weight:600; line-height:1.3 }
+  .oname{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .opt-sub{
+    color:var(--tone-3);
+    font-size:var(--s0);
+    line-height:1.35;
+    min-width:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  /* performance cluster: sits immediately left of the price. A bar only where
+     the index file gives a percentage; its own metric everywhere else. */
+  .opt-perf{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:6px;
+    white-space:nowrap;
+  }
+  .pbar{
+    flex:none;
+    width:40px;
+    height:2px;
+    background:var(--rule);
+  }
+  .pfill{ display:block; height:2px; background:var(--tone-3) }
+  .pnum,
+  .pmetric{
+    font-family:var(--mono);
+    font-size:var(--s0);
+    font-variant-numeric:tabular-nums;
+    color:var(--tone-3);
+  }
+  .tilde{ color:var(--tone-3); margin-right:2px }
 
   .opt-tag{
     font-weight:400;
@@ -145,7 +183,7 @@
     border:1px solid var(--rule);
     border-radius:2px;
     padding:0 4px;
-    margin-left:4px;
+    flex:none;
     white-space:nowrap;
   }
 
@@ -194,6 +232,7 @@
     padding:11px var(--pad) 13px;
   }
   .sum{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px }
+  .sum-label{ color:var(--tone-3); font-size:var(--s0) }
   .total{
     font-family:var(--mono);
     font-size:var(--s3);
@@ -201,8 +240,13 @@
     line-height:1.1;
     color:var(--accent);
   }
-  .over{ color:var(--accent) }
-  .delta{ color:var(--tone-2) }
+  .budget{
+    color:var(--tone-3);
+    font-family:var(--mono);
+    font-size:var(--s0);
+    font-variant-numeric:tabular-nums;
+  }
+  .delta{ color:var(--tone-2); font-variant-numeric:tabular-nums }
   .delta[data-tone="warn"]{ color:var(--accent) }
 
   /* row 2 — every selected part stays visible, hairline separators between
@@ -252,8 +296,19 @@
     .bar-in{ padding:9px var(--pad) 9px }
     .sum{ flex-wrap:nowrap; justify-content:space-between; gap:0 8px; width:100% }
     .total{ font-size:var(--s2) }
+    .budget{ display:none }
     .delta{ white-space:nowrap }
-    .over{ display:none }
+    .part-name,
+    .part-price{ font-size:var(--s1) }
+    .plabel{ display:none }
+    .pname,
+    .pprice{ font-size:var(--s0) }
+    /* the cluster drops under the price so the part name keeps its room */
+    .opt{ grid-template-areas:"in text price" "in text perf"; column-gap:10px; row-gap:2px }
+    .opt input{ grid-area:in }
+    .opt-text{ grid-area:text }
+    .opt-price{ grid-area:price; align-self:end }
+    .opt-perf{ grid-area:perf; justify-self:end; align-self:start }
   }
 
   /* print: a light sheet the shop can read — the bar joins the document flow */
@@ -277,24 +332,24 @@
 
 <div class="wrap">
   <header class="sheet">
-    <p class="meta">Build sheet · Lysva, Perm Krai · 09.12.2026</p>
-    <h1>Rig constructor</h1>
-    <p class="lede">Eight parts, one choice each. Anything that does not fit the chosen CPU or board stays visible, greyed out, with the reason.</p>
-    <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+    <p class="meta">Сборка · Лысьва, Пермский край · 09.12.2026</p>
+    <h1>Конструктор сборки</h1>
+    <p class="lede">Восемь деталей, по одному выбору в каждой. Всё, что не подходит к выбранному процессору или плате, остаётся на виду — с причиной.</p>
+    <div class="presets" id="presets" role="group" aria-label="Готовые наборы"></div>
   </header>
 
-  <p class="notice" id="notice" hidden></p>
+  <p class="notice" id="notice" role="status" aria-live="polite" data-empty="true"></p>
   <main class="grid" id="grid"></main>
 
-  <p class="foot">Prices are for Lysva, Perm Krai, collected 09.12.2026. A ~ marks a price taken from a search snippet rather than a store page — DNS blocks automated reads — so check the store again before paying.</p>
+  <p class="foot">Цены для Лысьвы, Пермского края, собраны 09.12.2026. Знак ~ означает цену из поисковой выдачи, а не со страницы магазина — DNS не отдаёт данные автоматике, поэтому перед оплатой проверьте наличие.</p>
 </div>
 
 <div class="bar" id="bar">
   <div class="bar-in">
     <div class="sum">
-      <span class="vh">Build total</span>
+      <span class="sum-label">Итого</span>
       <span class="total" id="total" aria-live="polite">—</span>
-      <span class="over" id="over" hidden>over budget</span>
+      <span class="budget" id="budget"></span>
       <span class="delta" id="delta" data-tone="flat">—</span>
     </div>
     <div class="parts" id="parts"></div>
@@ -312,53 +367,89 @@
   function num(n){ return nf.format(n).replace(/\u00A0/g, THIN); }
   function money(n){ return num(n) + THIN + '₽'; }
 
+  /* spec — one line from reports/part-specs-2026-12.md, verbatim.
+     perf — percentage from reports/perf-index-2026-12.md (fastest = 100);
+            range — the index gives a span, so no single number is printed.
+     metric — the part's own figure where a percentage would be invented. */
   var PARTS = [
-    { id:'cpu', label:'Processor', short:'CPU', opts:[
-      { id:'i5-14400f', name:'Intel Core i5-14400F', price:13490, src:'XCOM, 28bit 12 490', socket:'LGA1700' },
-      { id:'i5-12400f', name:'Intel Core i5-12400F', price:12546, src:'KNS', socket:'LGA1700' },
-      { id:'r5-7500f',  name:'AMD Ryzen 5 7500F',   price:12690, src:'XCOM', socket:'AM5' },
-      { id:'r7-5700x',  name:'AMD Ryzen 7 5700X',   price:15065, src:'XCOM', socket:'AM4' },
-      { id:'r5-5600',   name:'AMD Ryzen 5 5600',    price:11802, src:'KNS', socket:'AM4' }
+    { id:'cpu', label:'Процессор', short:'процессор', opts:[
+      { id:'i5-14400f', nick:'Core i5-14400F', name:'Intel Core i5-14400F', price:13490, src:'XCOM, 28bit 12 490', socket:'LGA1700',
+        spec:'10 ядер / 16 потоков · 2.5–4.7 ГГц · 65 Вт', perf:{ v:90, range:'90–91' } },
+      { id:'i5-12400f', nick:'Core i5-12400F', name:'Intel Core i5-12400F', price:12546, src:'KNS', socket:'LGA1700',
+        spec:'6 ядер / 12 потоков · 2.5–4.4 ГГц · 65 Вт', perf:{ v:86 } },
+      { id:'r5-7500f',  nick:'Ryzen 5 7500F', name:'AMD Ryzen 5 7500F',   price:12690, src:'XCOM', socket:'AM5',
+        spec:'6 ядер / 12 потоков · 3.7–5.0 ГГц · 65 Вт', perf:{ v:100 } },
+      { id:'r7-5700x',  nick:'Ryzen 7 5700X', name:'AMD Ryzen 7 5700X',   price:15065, src:'XCOM', socket:'AM4',
+        spec:'8 ядер / 16 потоков · 3.4–4.6 ГГц · 65 Вт', perf:{ v:91, range:'91–92' } },
+      { id:'r5-5600',   nick:'Ryzen 5 5600',  name:'AMD Ryzen 5 5600',    price:11802, src:'KNS', socket:'AM4',
+        spec:'6 ядер / 12 потоков · 3.5–4.4 ГГц · 65 Вт', perf:{ v:85, range:'85–87' } }
     ]},
-    { id:'board', label:'Motherboard', short:'Board', opts:[
-      { id:'h610m-e',   name:'MSI PRO H610M-E DDR4',      price:5490, src:'28bit · Onlinetrade 6 030', socket:'LGA1700', mem:'DDR4', note:'2 slots, no XMP control' },
-      { id:'b760m-ds3h',name:'Gigabyte B760M DS3H DDR4',  price:8760, src:'Yandex Market', socket:'LGA1700', mem:'DDR4', note:'4 slots, XMP' },
-      { id:'b550m-vdh', name:'MSI B550M PRO-VDH',         price:9128, src:'XCOM · KNS 9 936', socket:'AM4', mem:'DDR4', note:'4 slots, PCIe 4.0' },
-      { id:'a620m-h',   name:'Gigabyte A620M H',          price:6934, src:'XCOM', socket:'AM5', mem:'DDR5', note:'2 slots, weak VRM' }
+    { id:'board', label:'Материнская плата', short:'плата', opts:[
+      { id:'h610m-e',   nick:'PRO H610M-E DDR4', name:'MSI PRO H610M-E DDR4',     price:5490, src:'28bit · Onlinetrade 6 030',
+        socket:'LGA1700', mem:'DDR4', spec:'LGA1700 · H610 · DDR4 · mATX' },
+      { id:'b760m-ds3h',nick:'B760M DS3H DDR4',  name:'Gigabyte B760M DS3H DDR4', price:8760, src:'Yandex Market',
+        socket:'LGA1700', mem:'DDR4', spec:'LGA1700 · B760 · DDR4 · mATX' },
+      { id:'b550m-vdh', nick:'B550M PRO-VDH',    name:'MSI B550M PRO-VDH',        price:9128, src:'XCOM · KNS 9 936',
+        socket:'AM4', mem:'DDR4', spec:'AM4 · B550 · DDR4 · mATX' },
+      { id:'a620m-h',   nick:'A620M H',          name:'Gigabyte A620M H',         price:6934, src:'XCOM',
+        socket:'AM5', mem:'DDR5', spec:'AM5 · A620 · DDR5 · mATX' }
     ]},
-    { id:'ram', label:'Memory', short:'RAM', opts:[
-      { id:'ddr4-16', name:'DDR4-3200 16 GB (2×8)',  price:14599, src:'DNS ~, Patriot Viper / FURY', mem:'DDR4' },
-      { id:'ddr4-32', name:'DDR4-3200 32 GB (2×16)', price:27937, src:'Ozon, FURY Beast', mem:'DDR4' },
-      { id:'ddr5-16', name:'DDR5-5600 16 GB (2×8)',  price:27479, src:'Ozon, FURY', mem:'DDR5' },
-      { id:'ddr5-32', name:'DDR5-6000 32 GB (2×16)', price:55468, src:'Pryxa, FURY Beast', mem:'DDR5' }
+    { id:'ram', label:'Память', short:'память', opts:[
+      { id:'ddr4-16', nick:'DDR4-3200 16 ГБ', name:'DDR4-3200 16 GB (2×8)',  price:14599, src:'DNS ~, Patriot Viper / FURY',
+        mem:'DDR4', spec:'16 ГБ (2×8) · DDR4-3200', metric:'16 ГБ · DDR4-3200' },
+      { id:'ddr4-32', nick:'DDR4-3200 32 ГБ', name:'DDR4-3200 32 GB (2×16)', price:27937, src:'Ozon, FURY Beast',
+        mem:'DDR4', spec:'32 ГБ (2×16) · DDR4-3200', metric:'32 ГБ · DDR4-3200' },
+      { id:'ddr5-16', nick:'DDR5-5600 16 ГБ', name:'DDR5-5600 16 GB (2×8)',  price:27479, src:'Ozon, FURY',
+        mem:'DDR5', spec:'16 ГБ (2×8) · DDR5-5600', metric:'16 ГБ · DDR5-5600' },
+      { id:'ddr5-32', nick:'DDR5-6000 32 ГБ', name:'DDR5-6000 32 GB (2×16)', price:55468, src:'Pryxa, FURY Beast',
+        mem:'DDR5', spec:'32 ГБ (2×16) · DDR5-6000', metric:'32 ГБ · DDR5-6000' }
     ]},
-    { id:'gpu', label:'Graphics card', short:'GPU', opts:[
-      { id:'rx9060xt-16', name:'Radeon RX 9060 XT 16 GB',  price:54819, src:'WB, leaves 67 260 elsewhere', tag:'best value' },
-      { id:'rtx5060ti-16',name:'GeForce RTX 5060 Ti 16 GB',price:80687, src:'Ozon, Palit' },
-      { id:'arc-b580',    name:'Intel Arc B580 12 GB',     price:41240, src:'WB, sale' },
-      { id:'rtx5060-8',   name:'GeForce RTX 5060 8 GB',    price:55000, src:'DNS ~, median' },
-      { id:'rtx5060ti-8', name:'GeForce RTX 5060 Ti 8 GB', price:61200, src:'DNS ~, KNS 66 196', tag:"the offer's card" }
+    { id:'gpu', label:'Видеокарта', short:'видеокарта', opts:[
+      { id:'rx9060xt-16', name:'Radeon RX 9060 XT 16 GB',  price:54819, src:'WB, leaves 67 260 elsewhere', tag:'лучшая цена',
+        spec:'16 ГБ GDDR6 · 128 бит · БП 450 Вт', perf:{ v:95 }, rt:96 },
+      { id:'rtx5060ti-16',name:'GeForce RTX 5060 Ti 16 GB',price:80687, src:'Ozon, Palit',
+        spec:'16 ГБ GDDR7 · 128 бит · БП 600 Вт', perf:{ v:100 }, rt:100 },
+      { id:'arc-b580',    name:'Intel Arc B580 12 GB',     price:41240, src:'WB, sale',
+        spec:'12 ГБ GDDR6 · 192 бит · БП 600 Вт', perf:{ v:70 }, rt:52 },
+      { id:'rtx5060-8',   name:'GeForce RTX 5060 8 GB',    price:55000, src:'DNS ~, median',
+        spec:'8 ГБ GDDR7 · 128 бит · БП 550 Вт', perf:{ v:86 }, rt:66 },
+      { id:'rtx5060ti-8', name:'GeForce RTX 5060 Ti 8 GB', price:61200, src:'DNS ~, KNS 66 196', tag:'карта из оффера',
+        spec:'8 ГБ GDDR7 · 128 бит · БП 600 Вт', perf:{ v:99 }, rt:76 }
     ]},
-    { id:'ssd', label:'Storage', short:'SSD', opts:[
-      { id:'nv3-1tb',      name:'Kingston NV3 1 TB',          price:15990, src:'Citilink, DNS ~13 799' },
-      { id:'990evo-1tb',   name:'Samsung 990 EVO Plus 1 TB',  price:17599, src:'DNS ~' },
-      { id:'legend900-1tb',name:'ADATA Legend 900 1 TB',      price:18468, src:'KNS, Regard 18 540' },
-      { id:'nv3-512',      name:'Kingston NV3 512 GB',        price:10748, src:'KNS', tag:'too small' }
+    { id:'ssd', label:'Накопитель', short:'накопитель', opts:[
+      { id:'nv3-1tb',      name:'Kingston NV3 1 TB',          price:15990, src:'Citilink, DNS ~13 799',
+        spec:'1 ТБ · PCIe 4.0 · 6000 МБ/с', metric:'6000 МБ/с' },
+      { id:'990evo-1tb',   name:'Samsung 990 EVO Plus 1 TB',  price:17599, src:'DNS ~',
+        spec:'1 ТБ · PCIe 4.0 · 7150 МБ/с', metric:'7150 МБ/с' },
+      { id:'legend900-1tb',name:'ADATA Legend 900 1 TB',      price:18468, src:'KNS, Regard 18 540',
+        spec:'1 ТБ · PCIe 4.0 · 7000 МБ/с', metric:'7000 МБ/с' },
+      { id:'nv3-512',      name:'Kingston NV3 512 GB',        price:10748, src:'KNS', tag:'мало места',
+        spec:'512 ГБ · PCIe 4.0 · 5000 МБ/с', metric:'5000 МБ/с' }
     ]},
-    { id:'psu', label:'Power supply', short:'PSU', opts:[
-      { id:'pf650',  name:'DeepCool PF650',              price:4274, src:'KNS' },
-      { id:'stc650', name:'Cougar STC 650',              price:3199, src:'DNS ~', tag:'80+ Standard' },
-      { id:'sp10',   name:'be quiet! System Power 10 650W', price:7679, src:'KNS', off:'EOL — out of stock 60+ days' }
+    { id:'psu', label:'Блок питания', short:'БП', opts:[
+      { id:'pf650',  name:'DeepCool PF650',              price:4274, src:'KNS',
+        spec:'650 Вт · 80+ Standard · 52 А · 4× PCIe 8-pin', metric:'650 Вт' },
+      { id:'stc650', name:'Cougar STC 650',              price:3199, src:'DNS ~', tag:'80+ Standard',
+        spec:'650 Вт · 80+ Standard · 52 А · 2× PCIe 8-pin', metric:'650 Вт' },
+      { id:'sp10',   name:'be quiet! System Power 10 650W', price:7679, src:'KNS', tag:'80+ Bronze',
+        off:'снят с продажи',
+        spec:'650 Вт · 80+ Bronze · 54 А · 2× PCIe 8-pin', metric:'650 Вт' }
     ]},
-    { id:'cooler', label:'CPU cooler', short:'Cooler', opts:[
-      { id:'ag400', name:'DeepCool AG400',        price:1700, src:'Onlinetrade, KNS 1 654' },
-      { id:'se224', name:'ID-Cooling SE-224-XTS', price:1660, src:'KNS' },
-      { id:'af36',  name:'Arctic Freezer 36',     price:2397, src:'Yandex Market' }
+    { id:'cooler', label:'Охлаждение', short:'охлаждение', opts:[
+      { id:'ag400', name:'DeepCool AG400',        price:1700, src:'Onlinetrade, KNS 1 654',
+        spec:'башня · 220 Вт · 150 мм', metric:'220 Вт' },
+      { id:'se224', name:'ID-Cooling SE-224-XTS', price:1660, src:'KNS',
+        spec:'башня · 220 Вт · 154 мм', metric:'220 Вт' },
+      { id:'af36',  name:'Arctic Freezer 36',     price:2397, src:'Yandex Market',
+        spec:'башня · n/a · 159 мм', metric:'нет данных' }
     ]},
-    { id:'case', label:'Case', short:'Case', opts:[
-      { id:'z-i3',    name:'Zalman i3 Neo ARGB V2',     price:5199, src:'KNS, Regard 5 220' },
-      { id:'rare-m2', name:'Ardor Gaming Rare M2 ARGB', price:4999, src:'DNS ~' },
-      { id:'airface', name:'Cougar Airface Pure Pro',   price:4399, src:'DNS ~' }
+    { id:'case', label:'Корпус', short:'корпус', opts:[
+      { id:'z-i3',    name:'Zalman i3 Neo ARGB V2',     price:5199, src:'KNS, Regard 5 220',
+        spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.' },
+      { id:'rare-m2', name:'Ardor Gaming Rare M2 ARGB', price:4999, src:'DNS ~',
+        spec:'E-ATX/ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.' },
+      { id:'airface', name:'Cougar Airface Pure Pro',   price:4399, src:'DNS ~',
+        spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.' }
     ]}
   ];
 
@@ -368,10 +459,10 @@
   };
 
   var PRESETS = [
-    { label:'Best pick', set:DEFAULT },
-    { label:'Hard 120k', set:Object.assign({}, DEFAULT, { ssd:'nv3-512' }) },
+    { label:'Лучшая', set:DEFAULT },
+    { label:'Строго 120k', set:Object.assign({}, DEFAULT, { ssd:'nv3-512' }) },
     { label:'AM5 + DDR5', set:Object.assign({}, DEFAULT, { cpu:'r5-7500f', board:'a620m-h', ram:'ddr5-16' }) },
-    { label:'Budget: Arc B580', set:Object.assign({}, DEFAULT, { gpu:'arc-b580' }) }
+    { label:'Бюджет: Arc B580', set:Object.assign({}, DEFAULT, { gpu:'arc-b580' }) }
   ];
 
   var BY_ID = {};
@@ -390,15 +481,20 @@
   var noticeEl = document.getElementById('notice');
   var totalEl = document.getElementById('total');
   var deltaEl = document.getElementById('delta');
-  var overEl = document.getElementById('over');
+  var budgetEl = document.getElementById('budget');
   var barEl = document.getElementById('bar');
   var presetsEl = document.getElementById('presets');
 
   var ui = {};
   var partCell = {};
 
-  function subOf(o){
-    return o.note ? o.src + ' · ' + o.note : o.src;
+  function specOf(o){
+    return o.rt ? o.spec + ' · RT ' + o.rt + ' %' : o.spec;
+  }
+
+  /* the price came from a search snippet, not a store page — the footnote's ~ */
+  function searchPriced(o){
+    return o.src.split(/[,·]/)[0].indexOf('~') !== -1;
   }
 
   function buildPanels(){
@@ -440,28 +536,59 @@
 
         var nameEl = document.createElement('span');
         nameEl.className = 'opt-name';
-        nameEl.textContent = o.name;
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'oname';
+        nameSpan.textContent = o.name;
+        nameEl.appendChild(nameSpan);
         if (o.tag){
           var tagEl = document.createElement('span');
           tagEl.className = 'opt-tag';
           tagEl.textContent = o.tag;
-          nameEl.appendChild(document.createTextNode(' '));
           nameEl.appendChild(tagEl);
         }
 
         var subEl = document.createElement('span');
         subEl.className = 'opt-sub';
-        subEl.textContent = subOf(o);
+        subEl.textContent = specOf(o);
 
         txt.appendChild(nameEl);
         txt.appendChild(subEl);
 
+        var perfEl = document.createElement('span');
+        perfEl.className = 'opt-perf';
+        if (o.perf){
+          var track = document.createElement('span');
+          track.className = 'pbar';
+          var fill = document.createElement('span');
+          fill.className = 'pfill';
+          fill.style.width = o.perf.v + '%';
+          track.appendChild(fill);
+          var pnum = document.createElement('span');
+          pnum.className = 'pnum';
+          pnum.textContent = (o.perf.range || o.perf.v) + ' %';
+          perfEl.appendChild(track);
+          perfEl.appendChild(pnum);
+        } else if (o.metric){
+          var met = document.createElement('span');
+          met.className = 'pmetric';
+          met.textContent = o.metric;
+          perfEl.appendChild(met);
+        }
+
         var priceEl = document.createElement('span');
         priceEl.className = 'opt-price';
-        priceEl.textContent = money(o.price);
+        if (searchPriced(o)){
+          var tl = document.createElement('span');
+          tl.className = 'tilde';
+          tl.textContent = '~';
+          priceEl.appendChild(tl);
+        }
+        priceEl.appendChild(document.createTextNode(money(o.price)));
 
+        lb.title = specOf(o);
         lb.appendChild(inp);
         lb.appendChild(txt);
+        lb.appendChild(perfEl);
         lb.appendChild(priceEl);
         box.appendChild(lb);
 
@@ -497,7 +624,7 @@
     });
   }
 
-  function buildPresets(){
+  function buildShortcuts(){
     PRESETS.forEach(function(pr){
       var b = document.createElement('button');
       b.type = 'button';
@@ -517,7 +644,7 @@
     if (o.off) return o.off;
     if (pid === 'board'){
       var cpu = cur('cpu');
-      if (o.socket !== cpu.socket) return o.socket + ' board — needs an ' + cpu.socket + ' CPU';
+      if (o.socket !== cpu.socket) return o.socket + '-плата — нужен процессор ' + cpu.socket;
     }
     if (pid === 'ram'){
       var b = cur('board');
@@ -526,7 +653,7 @@
         part('board').opts.forEach(function(x){
           if (x.mem === o.mem && !x.off && sockets.indexOf(x.socket) === -1) sockets.push(x.socket);
         });
-        return o.mem + ' — needs an ' + sockets.join(' or ') + ' board';
+        return o.mem + ' — нужна плата ' + sockets.join(' или ');
       }
     }
     return null;
@@ -558,19 +685,20 @@
     var total = 0;
     PARTS.forEach(function(p){
       var rows = ui[p.id];
-      var unavailable = 0;
+      var offCount = 0;
       p.opts.forEach(function(o){
         var row = rows.rows[o.id];
         var reason = reasonFor(p.id, o);
-        if (reason) unavailable++;
+        if (reason) offCount++;
         row.input.disabled = !!reason;
-        row.sub.textContent = reason || subOf(o);
+        row.sub.textContent = reason || specOf(o);
         row.input.checked = (state[p.id] === o.id);
       });
       var chosen = cur(p.id);
       rows.priceEl.textContent = money(chosen.price);
-      rows.countEl.textContent = unavailable
-        ? unavailable + ' of ' + p.opts.length + ' unavailable'
+      var left = p.opts.length - offCount;
+      rows.countEl.textContent = left < p.opts.length
+        ? 'доступно ' + left + ' из ' + p.opts.length
         : '';
       partCell[p.id].name.textContent = chosen.name;
       partCell[p.id].price.textContent = money(chosen.price);
@@ -581,13 +709,15 @@
 
     var d = total - BUDGET;
     if (d === 0){
-      deltaEl.textContent = 'exactly the ' + money(BUDGET) + ' budget';
+      deltaEl.textContent = 'Ровно ' + money(BUDGET);
       deltaEl.dataset.tone = 'flat';
+    } else if (d < 0){
+      deltaEl.textContent = 'Осталось ' + money(-d);
+      deltaEl.dataset.tone = 'ok';
     } else {
-      deltaEl.textContent = (d < 0 ? '\u2212' : '+') + money(Math.abs(d)) + ' vs ' + money(BUDGET) + ' budget';
-      deltaEl.dataset.tone = d < 0 ? 'ok' : 'warn';
+      deltaEl.textContent = 'Перебор ' + money(d);
+      deltaEl.dataset.tone = 'warn';
     }
-    overEl.hidden = d <= 0;
     barEl.classList.toggle('over', d > 0);
 
     PRESETS.forEach(function(pr){
@@ -597,17 +727,19 @@
 
     if (cause === 'cpu' && (boardChanged || ramChanged)){
       var bits = [];
-      if (boardChanged) bits.push('board → ' + board.name);
-      if (ramChanged) bits.push('memory → ' + ram.name);
-      noticeEl.textContent = cpu.name + ' is ' + cpu.socket + ' — ' + bits.join(', ') + '.';
-      noticeEl.hidden = false;
+      if (boardChanged) bits.push('плата → ' + board.nick);
+      if (ramChanged) bits.push('память → ' + ram.nick);
+      noticeEl.textContent = cpu.nick + ' — ' + cpu.socket + ': ' + bits.join(', ');
+      noticeEl.dataset.empty = 'false';
     } else if (cause === 'board' && ramChanged){
-      noticeEl.textContent = board.name + ' takes ' + board.mem + ' — memory → ' + ram.name + '.';
-      noticeEl.hidden = false;
+      noticeEl.textContent = board.nick + ' — ' + board.mem + ': память → ' + ram.nick;
+      noticeEl.dataset.empty = 'false';
     } else {
       noticeEl.textContent = '';
-      noticeEl.hidden = true;
+      noticeEl.dataset.empty = 'true';
     }
+    /* the slot is one line and never grows: the full sentence lives here */
+    noticeEl.title = noticeEl.textContent;
   }
 
   grid.addEventListener('change', function(e){
@@ -619,7 +751,8 @@
 
   buildPanels();
   buildParts();
-  buildPresets();
+  buildShortcuts();
+  budgetEl.textContent = 'Бюджет ' + money(BUDGET);
   apply('init');
 
   /* the page reserves exactly the bar's measured height, which changes with
