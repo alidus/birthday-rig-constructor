@@ -8,11 +8,13 @@
   :root{
     --paper:#171612;
     --paper-2:#201e19;
+    --paper-3:#26241e;
     --ink:#ece8df;
     --tone-2:#b3aca0;
     --tone-3:#8f887a;
     --rule:#3a362c;
     --rule-2:#4d4739;
+    --track:#6e6757;
     --accent:#d97a52;
     --s0:12.5px;
     --s1:15px;
@@ -73,7 +75,7 @@
   .presets button[aria-pressed="true"]{ color:var(--accent); border-color:var(--accent) }
 
   /* a fixed slot: its height never changes, so the grid below never moves
-     when a compatibility notice appears or clears. One line, always. */
+     when a compatibility notice appears or clears. */
   .notice{
     margin:0 0 24px;
     padding:2px 0 2px 12px;
@@ -81,11 +83,16 @@
     line-height:1.45;
     border-left:3px solid transparent;
     color:var(--ink);
+    font-family:var(--mono);
+    font-size:var(--s0);
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
   }
   .notice[data-empty="false"]{ border-left-color:var(--accent) }
+
+  /* the caption that tells the reader what the percentage is a percentage of */
+  .legend{ margin:0 0 10px; color:var(--tone-3); font-size:var(--s0) }
 
   /* ---- panels ---- */
   .grid{ display:grid; grid-template-columns:1fr; gap:0 52px; align-items:start }
@@ -140,7 +147,7 @@
   }
 
   .opt-text{ display:flex; flex-direction:column; min-width:0 }
-  .opt-name{ display:flex; align-items:baseline; gap:4px; min-width:0; font-weight:600; line-height:1.3 }
+  .opt-name{ display:flex; align-items:center; gap:4px; min-width:0; font-weight:600; line-height:1.3 }
   .oname{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .opt-sub{
     color:var(--tone-3);
@@ -153,21 +160,31 @@
   }
 
   /* performance cluster: sits immediately left of the price. A bar only where
-     the index file gives a percentage; its own metric everywhere else. */
+     the index file gives a percentage; its own metric everywhere else. The
+     track is a tone the eye can actually find; the fill stays --tone-3. */
   .opt-perf{
-    display:flex;
+    display:grid;
+    grid-template-columns:auto auto;
+    justify-content:end;
     align-items:center;
-    justify-content:flex-end;
-    gap:6px;
+    gap:2px 7px;
     white-space:nowrap;
+  }
+  .opt-perf .prt{
+    grid-column:1 / -1;
+    justify-self:end;
+    font-family:var(--mono);
+    font-size:var(--s0);
+    font-variant-numeric:tabular-nums;
+    color:var(--tone-3);
   }
   .pbar{
     flex:none;
-    width:40px;
-    height:2px;
-    background:var(--rule);
+    width:48px;
+    height:6px;
+    background:var(--track);
   }
-  .pfill{ display:block; height:2px; background:var(--tone-3) }
+  .pfill{ display:block; height:6px; background:var(--tone-3) }
   .pnum,
   .pmetric{
     font-family:var(--mono);
@@ -175,7 +192,6 @@
     font-variant-numeric:tabular-nums;
     color:var(--tone-3);
   }
-  .tilde{ color:var(--tone-3); margin-right:2px }
 
   .opt-tag{
     font-weight:400;
@@ -193,7 +209,22 @@
     font-variant-numeric:tabular-nums;
     text-align:right;
     white-space:nowrap;
+    cursor:help;
   }
+
+  /* the dot that opens a case photo — a bullet before the name, never a new column */
+  .shot-dot{
+    flex:none;
+    width:9px;
+    height:9px;
+    padding:0;
+    margin-right:3px;
+    border:1px solid var(--tone-3);
+    border-radius:50%;
+    background:transparent;
+    cursor:pointer;
+  }
+  .shot-dot:hover{ border-color:var(--tone-2); background:var(--tone-3) }
 
   .opt:has(input:checked){ background:var(--paper-2); border-left-color:var(--accent) }
   .opt:has(input:checked) .opt-price{ color:var(--accent) }
@@ -203,6 +234,47 @@
   .opt:has(input:disabled) .opt-sub{ color:var(--tone-3) }
   .opt:has(input:disabled) .opt-price{ color:var(--tone-3); text-decoration:line-through }
   .opt:has(input:disabled) .opt-tag{ color:var(--tone-3) }
+
+  /* ---- floating sheets: no shadow, no arrow, instant ---- */
+  .tip{
+    position:fixed;
+    z-index:40;
+    width:max-content;
+    max-width:260px;
+    padding:7px 9px;
+    border:1px solid var(--rule-2);
+    border-radius:2px;
+    background:var(--paper-2);
+    font-size:var(--s0);
+    line-height:1.4;
+    pointer-events:none;
+  }
+  .tip-row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    gap:0 10px;
+    align-items:baseline;
+  }
+  .tip-shop{ color:var(--tone-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .tip-price{
+    font-family:var(--mono);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+    text-align:right;
+  }
+  .tip-ev{ color:var(--tone-3); white-space:nowrap }
+  .tip-note{ color:var(--tone-3); margin-top:5px }
+
+  .shot{
+    position:fixed;
+    z-index:30;
+    width:200px;
+    height:200px;
+    border:1px solid var(--rule-2);
+    background:var(--paper);
+    pointer-events:none;
+  }
+  .shot img{ display:block; width:198px; height:198px; object-fit:cover }
 
   /* ---- footnote ---- */
   .foot{
@@ -219,7 +291,7 @@
     left:0;
     right:0;
     bottom:0;
-    background:var(--paper-2);
+    background:var(--paper-3);
     border-top:1px solid var(--rule-2);
     transition:border-color 120ms;
     padding-bottom:env(safe-area-inset-bottom);
@@ -275,13 +347,15 @@
     .pcell:nth-child(4n+1){ border-left:0; padding-left:0 }
     .pcell:nth-child(-n+4){ border-top:0 }
   }
-  .plabel{ color:var(--tone-3); white-space:nowrap }
+  .plabel{ color:var(--tone-3); white-space:nowrap; font-size:var(--s0) }
   .pname{
     min-width:0;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
     color:var(--tone-2);
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    line-height:1.3;
   }
   .pprice{
     margin-left:auto;
@@ -290,6 +364,7 @@
     color:var(--tone-2);
     white-space:nowrap;
   }
+  @media (max-width:899px){ .pprice{ display:none } }
 
   /* narrow: summary keeps one line, the parts grid stays fully visible */
   @media (max-width:559px){
@@ -300,15 +375,23 @@
     .delta{ white-space:nowrap }
     .part-name,
     .part-price{ font-size:var(--s1) }
-    .plabel{ display:none }
-    .pname,
-    .pprice{ font-size:var(--s0) }
-    /* the cluster drops under the price so the part name keeps its room */
+    .pname{ font-size:var(--s0) }
+    /* the reason and the notice get two lines instead of a truncation */
+    .notice{
+      white-space:normal;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+      min-height:calc(2 * 1.45em + 4px);
+    }
+    /* the cluster drops under the price so the part name keeps its room; the
+       trace row needs more width than a phone has, so it stays desktop-only */
     .opt{ grid-template-areas:"in text price" "in text perf"; column-gap:10px; row-gap:2px }
     .opt input{ grid-area:in }
     .opt-text{ grid-area:text }
     .opt-price{ grid-area:price; align-self:end }
     .opt-perf{ grid-area:perf; justify-self:end; align-self:start }
+    .opt-perf .prt{ display:none }
   }
 
   /* print: a light sheet the shop can read — the bar joins the document flow */
@@ -316,11 +399,13 @@
     :root{
       --paper:#fff;
       --paper-2:#fff;
+      --paper-3:#fff;
       --ink:#111;
       --tone-2:#333;
       --tone-3:#555;
       --rule:#ccc;
       --rule-2:#999;
+      --track:#bbb;
       --accent:#8c2f1c;
     }
     ::selection{ background:transparent; color:inherit }
@@ -339,9 +424,10 @@
   </header>
 
   <p class="notice" id="notice" role="status" aria-live="polite" data-empty="true"></p>
+  <p class="legend">Игровой индекс: 100 % — самая быстрая деталь списка</p>
   <main class="grid" id="grid"></main>
 
-  <p class="foot">Цены для Лысьвы, Пермского края, собраны 09.12.2026. Знак ~ означает цену из поисковой выдачи, а не со страницы магазина — DNS не отдаёт данные автоматике, поэтому перед оплатой проверьте наличие.</p>
+  <p class="foot">Цены для Лысьвы, Пермского края, собраны 09.12.2026: розница за наличные, без клубных и бонусных цен. Наведите на цену — покажем магазины и их цены; слово «поиск» значит, что цена взята из выдачи, а не со страницы магазина: DNS и Citilink не отдают данные автоматике.</p>
 </div>
 
 <div class="bar" id="bar">
@@ -362,94 +448,143 @@
 
   var BUDGET = 120000;
   var THIN = '\u202F';
+  var NB = '\u00A0';
   var nf = new Intl.NumberFormat('ru-RU');
 
   function num(n){ return nf.format(n).replace(/\u00A0/g, THIN); }
   function money(n){ return num(n) + THIN + '₽'; }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
 
-  /* spec — one line from reports/part-specs-2026-12.md, verbatim.
+  /* spec — one line from reports/part-specs-2026-12.md, in Russian type.
      perf — percentage from reports/perf-index-2026-12.md (fastest = 100);
             range — the index gives a span, so no single number is printed.
-     metric — the part's own figure where a percentage would be invented. */
+     metric — the part's own figure where a percentage would be invented.
+     offers — every shop price found for this SKU on 2026-12-09, cheapest
+              first; g='page' means the price was read on the product card,
+              anything else came from search output. */
   var PARTS = [
     { id:'cpu', label:'Процессор', short:'процессор', opts:[
-      { id:'i5-14400f', nick:'Core i5-14400F', name:'Intel Core i5-14400F', price:13490, src:'XCOM, 28bit 12 490', socket:'LGA1700',
-        spec:'10 ядер / 16 потоков · 2.5–4.7 ГГц · 65 Вт', perf:{ v:90, range:'90–91' } },
-      { id:'i5-12400f', nick:'Core i5-12400F', name:'Intel Core i5-12400F', price:12546, src:'KNS', socket:'LGA1700',
-        spec:'6 ядер / 12 потоков · 2.5–4.4 ГГц · 65 Вт', perf:{ v:86 } },
-      { id:'r5-7500f',  nick:'Ryzen 5 7500F', name:'AMD Ryzen 5 7500F',   price:12690, src:'XCOM', socket:'AM5',
-        spec:'6 ядер / 12 потоков · 3.7–5.0 ГГц · 65 Вт', perf:{ v:100 } },
-      { id:'r7-5700x',  nick:'Ryzen 7 5700X', name:'AMD Ryzen 7 5700X',   price:15065, src:'XCOM', socket:'AM4',
-        spec:'8 ядер / 16 потоков · 3.4–4.6 ГГц · 65 Вт', perf:{ v:91, range:'91–92' } },
-      { id:'r5-5600',   nick:'Ryzen 5 5600',  name:'AMD Ryzen 5 5600',    price:11802, src:'KNS', socket:'AM4',
-        spec:'6 ядер / 12 потоков · 3.5–4.4 ГГц · 65 Вт', perf:{ v:85, range:'85–87' } }
+      { id:'r5-7500f', ord:1, nick:'Ryzen 5 7500F', name:'AMD Ryzen 5 7500F', price:12682, socket:'AM5',
+        spec:'6 ядер / 12 потоков · 3,7–5,0 ГГц · 65 Вт', perf:{ v:100 },
+        offers:[ {s:'XCOM',p:12682,g:'search'}, {s:'KNS',p:12944,g:'page'}, {s:'Citilink',p:12990,g:'search'}, {s:'NIX',p:15107,g:'search'} ] },
+      { id:'r7-5700x', ord:2, nick:'Ryzen 7 5700X', name:'AMD Ryzen 7 5700X', price:14792, socket:'AM4',
+        spec:'8 ядер / 16 потоков · 3,4–4,6 ГГц · 65 Вт', perf:{ v:91, range:'91–92' },
+        offers:[ {s:'XCOM',p:14792,g:'search'}, {s:'Citilink',p:14990,g:'search'}, {s:'e2e4',p:15100,g:'search'}, {s:'KNS',p:15482,g:'page'} ] },
+      { id:'i5-14400f', ord:3, nick:'Core i5-14400F', name:'Intel Core i5-14400F', price:13990, socket:'LGA1700',
+        spec:'10 ядер / 16 потоков · 2,5–4,7 ГГц · 65 Вт', perf:{ v:90, range:'90–91' },
+        offers:[ {s:'Citilink',p:13990,g:'search'}, {s:'XCOM',p:14382,g:'search'}, {s:'KNS',p:14805,g:'page'}, {s:'NIX',p:17198,g:'search'} ] },
+      { id:'i5-12400f', ord:4, nick:'Core i5-12400F', name:'Intel Core i5-12400F', price:11925, socket:'LGA1700',
+        spec:'6 ядер / 12 потоков · 2,5–4,4 ГГц · 65 Вт', perf:{ v:86 },
+        offers:[ {s:'XCOM',p:11925,g:'search'}, {s:'Citilink',p:11990,g:'search'}, {s:'KNS',p:12605,g:'page'}, {s:'Onlinetrade',p:12649,g:'search'} ] },
+      { id:'r5-5600', ord:5, nick:'Ryzen 5 5600', name:'AMD Ryzen 5 5600', price:10990, socket:'AM4',
+        spec:'6 ядер / 12 потоков · 3,5–4,4 ГГц · 65 Вт', perf:{ v:85, range:'85–87' },
+        offers:[ {s:'Citilink',p:10990,g:'search'}, {s:'Onlinetrade',p:11049,g:'search'}, {s:'XCOM',p:11468,g:'search'}, {s:'KNS',p:11802,g:'page'} ] }
     ]},
     { id:'board', label:'Материнская плата', short:'плата', opts:[
-      { id:'h610m-e',   nick:'PRO H610M-E DDR4', name:'MSI PRO H610M-E DDR4',     price:5490, src:'28bit · Onlinetrade 6 030',
-        socket:'LGA1700', mem:'DDR4', spec:'LGA1700 · H610 · DDR4 · mATX' },
-      { id:'b760m-ds3h',nick:'B760M DS3H DDR4',  name:'Gigabyte B760M DS3H DDR4', price:8760, src:'Yandex Market',
-        socket:'LGA1700', mem:'DDR4', spec:'LGA1700 · B760 · DDR4 · mATX' },
-      { id:'b550m-vdh', nick:'B550M PRO-VDH',    name:'MSI B550M PRO-VDH',        price:9128, src:'XCOM · KNS 9 936',
-        socket:'AM4', mem:'DDR4', spec:'AM4 · B550 · DDR4 · mATX' },
-      { id:'a620m-h',   nick:'A620M H',          name:'Gigabyte A620M H',         price:6934, src:'XCOM',
-        socket:'AM5', mem:'DDR5', spec:'AM5 · A620 · DDR5 · mATX' }
+      { id:'a620m-h', ord:1, nick:'A620M H', name:'Gigabyte A620M H', price:8110,
+        socket:'AM5', mem:'DDR5', spec:'AM5 · A620 · DDR5 · mATX',
+        offers:[ {s:'Citilink',p:8110,g:'search'} ] },
+      { id:'b760m-ds3h', ord:2, nick:'B760M DS3H DDR4', name:'Gigabyte B760M DS3H DDR4', price:8330,
+        socket:'LGA1700', mem:'DDR4', spec:'LGA1700 · B760 · DDR4 · mATX',
+        offers:[ {s:'CompDay',p:8330,g:'search'}, {s:'Citilink',p:9280,g:'search'}, {s:'Onlinetrade',p:9450,g:'search'}, {s:'KNS',p:9570,g:'search'} ] },
+      { id:'b550m-vdh', ord:3, nick:'B550M PRO-VDH', name:'MSI B550M PRO-VDH', price:10790,
+        socket:'AM4', mem:'DDR4', spec:'AM4 · B550 · DDR4 · mATX',
+        offers:[ {s:'KNS',p:10790,g:'search'}, {s:'DNS',p:10999,g:'search'} ] },
+      { id:'h610m-e', ord:4, nick:'PRO H610M-E DDR4', name:'MSI PRO H610M-E DDR4', price:6025,
+        socket:'LGA1700', mem:'DDR4', spec:'LGA1700 · H610 · DDR4 · mATX',
+        offers:[ {s:'Onlinetrade',p:6025,g:'search'}, {s:'Pc-arena',p:6140,g:'search'}, {s:'Citilink',p:6400,g:'search'}, {s:'Regard',p:6510,g:'search'} ] }
     ]},
     { id:'ram', label:'Память', short:'память', opts:[
-      { id:'ddr4-16', nick:'DDR4-3200 16 ГБ', name:'DDR4-3200 16 GB (2×8)',  price:14599, src:'DNS ~, Patriot Viper / FURY',
-        mem:'DDR4', spec:'16 ГБ (2×8) · DDR4-3200', metric:'16 ГБ · DDR4-3200' },
-      { id:'ddr4-32', nick:'DDR4-3200 32 ГБ', name:'DDR4-3200 32 GB (2×16)', price:27937, src:'Ozon, FURY Beast',
-        mem:'DDR4', spec:'32 ГБ (2×16) · DDR4-3200', metric:'32 ГБ · DDR4-3200' },
-      { id:'ddr5-16', nick:'DDR5-5600 16 ГБ', name:'DDR5-5600 16 GB (2×8)',  price:27479, src:'Ozon, FURY',
-        mem:'DDR5', spec:'16 ГБ (2×8) · DDR5-5600', metric:'16 ГБ · DDR5-5600' },
-      { id:'ddr5-32', nick:'DDR5-6000 32 ГБ', name:'DDR5-6000 32 GB (2×16)', price:55468, src:'Pryxa, FURY Beast',
-        mem:'DDR5', spec:'32 ГБ (2×16) · DDR5-6000', metric:'32 ГБ · DDR5-6000' }
+      { id:'ddr4-32', ord:1, nick:'FURY Beast 3200 32 ГБ', name:'Kingston FURY Beast DDR4-3200 32 ГБ (2×16)', price:45490,
+        mem:'DDR4', speed:'3200', spec:'32 ГБ (2×16) · DDR4-3200', metric:'32 ГБ · DDR4-3200',
+        offers:[ {s:'Regard',p:45490,g:'search'}, {s:'Citilink',p:45990,g:'search'}, {s:'Onlinetrade',p:47100,g:'search'}, {s:'KNS',p:49842,g:'search'} ] },
+      { id:'ddr5-32', ord:2, nick:'FURY Beast 6000 32 ГБ', name:'Kingston FURY Beast DDR5-6000 32 ГБ (2×16)', price:69990,
+        mem:'DDR5', speed:'6000', spec:'32 ГБ (2×16) · DDR5-6000', metric:'32 ГБ · DDR5-6000',
+        offers:[ {s:'Regard',p:69990,g:'search'} ] },
+      { id:'ddr5-16', ord:3, nick:'FURY Beast 5600 16 ГБ', name:'Kingston FURY Beast DDR5-5600 16 ГБ (2×8)', price:38380,
+        mem:'DDR5', speed:'5600', spec:'16 ГБ (2×8) · DDR5-5600', metric:'16 ГБ · DDR5-5600',
+        offers:[ {s:'Regard',p:38380,g:'search'}, {s:'Onlinetrade',p:38449,g:'search'} ] },
+      { id:'ddr4-16', ord:4, nick:'Patriot 3200 16 ГБ', name:'Patriot Signature DDR4-3200 16 ГБ (2×8)', price:13599,
+        mem:'DDR4', speed:'3200', spec:'16 ГБ (2×8) · DDR4-3200', metric:'16 ГБ · DDR4-3200',
+        offers:[ {s:'Onlinetrade',p:13599,g:'search'} ] }
     ]},
     { id:'gpu', label:'Видеокарта', short:'видеокарта', opts:[
-      { id:'rx9060xt-16', name:'Radeon RX 9060 XT 16 GB',  price:54819, src:'WB, leaves 67 260 elsewhere', tag:'лучшая цена',
-        spec:'16 ГБ GDDR6 · 128 бит · БП 450 Вт', perf:{ v:95 }, rt:96 },
-      { id:'rtx5060ti-16',name:'GeForce RTX 5060 Ti 16 GB',price:80687, src:'Ozon, Palit',
-        spec:'16 ГБ GDDR7 · 128 бит · БП 600 Вт', perf:{ v:100 }, rt:100 },
-      { id:'arc-b580',    name:'Intel Arc B580 12 GB',     price:41240, src:'WB, sale',
-        spec:'12 ГБ GDDR6 · 192 бит · БП 600 Вт', perf:{ v:70 }, rt:52 },
-      { id:'rtx5060-8',   name:'GeForce RTX 5060 8 GB',    price:55000, src:'DNS ~, median',
-        spec:'8 ГБ GDDR7 · 128 бит · БП 550 Вт', perf:{ v:86 }, rt:66 },
-      { id:'rtx5060ti-8', name:'GeForce RTX 5060 Ti 8 GB', price:61200, src:'DNS ~, KNS 66 196', tag:'карта из оффера',
-        spec:'8 ГБ GDDR7 · 128 бит · БП 600 Вт', perf:{ v:99 }, rt:76 }
+      { id:'rtx5060ti-16', ord:1, name:'GeForce RTX 5060 Ti 16 ГБ', price:84999,
+        spec:'16 ГБ GDDR7 · 128 бит · БП 600 Вт', perf:{ v:100 }, rt:100,
+        offers:[ {s:'DNS',p:84999,g:'search'}, {s:'KNS',p:94160,g:'page'}, {s:'Фабрика ПК',p:104490,g:'search'}, {s:'Regard',p:109990,g:'search'} ] },
+      { id:'rtx5060ti-8', ord:2, name:'GeForce RTX 5060 Ti 8 ГБ', price:67680,
+        spec:'8 ГБ GDDR7 · 128 бит · БП 600 Вт', perf:{ v:99 }, rt:76,
+        offers:[ {s:'KNS',p:67680,g:'page'}, {s:'Regard',p:74990,g:'search'}, {s:'Onlinetrade',p:79999,g:'search'}, {s:'Citilink',p:82840,g:'search'} ] },
+      { id:'rx9060xt-16', ord:3, name:'Radeon RX 9060 XT 16 ГБ', price:87990,
+        spec:'16 ГБ GDDR6 · 128 бит · БП 450 Вт', perf:{ v:95 }, rt:96,
+        offers:[ {s:'Regard',p:87990,g:'page'}, {s:'Ozon',p:89730,g:'search'}, {s:'KNS',p:97061,g:'search'} ] },
+      { id:'rtx5060-8', ord:4, name:'GeForce RTX 5060 8 ГБ', price:64350,
+        spec:'8 ГБ GDDR7 · 128 бит · БП 550 Вт', perf:{ v:86 }, rt:66,
+        offers:[ {s:'Regard',p:64350,g:'page'}, {s:'Citilink',p:79730,g:'search'}, {s:'Onlinetrade',p:94250,g:'search'} ] }
     ]},
     { id:'ssd', label:'Накопитель', short:'накопитель', opts:[
-      { id:'nv3-1tb',      name:'Kingston NV3 1 TB',          price:15990, src:'Citilink, DNS ~13 799',
-        spec:'1 ТБ · PCIe 4.0 · 6000 МБ/с', metric:'6000 МБ/с' },
-      { id:'990evo-1tb',   name:'Samsung 990 EVO Plus 1 TB',  price:17599, src:'DNS ~',
-        spec:'1 ТБ · PCIe 4.0 · 7150 МБ/с', metric:'7150 МБ/с' },
-      { id:'legend900-1tb',name:'ADATA Legend 900 1 TB',      price:18468, src:'KNS, Regard 18 540',
-        spec:'1 ТБ · PCIe 4.0 · 7000 МБ/с', metric:'7000 МБ/с' },
-      { id:'nv3-512',      name:'Kingston NV3 512 GB',        price:10748, src:'KNS', tag:'мало места',
-        spec:'512 ГБ · PCIe 4.0 · 5000 МБ/с', metric:'5000 МБ/с' }
+      { id:'990evo-1tb', ord:1, name:'Samsung 990 EVO Plus 1 ТБ', price:20493,
+        spec:'1 ТБ · PCIe 4.0 · 7' + THIN + '150 МБ/с', metric:'7' + THIN + '150 МБ/с',
+        offers:[ {s:'KNS СПб',p:20493,g:'search'}, {s:'Citilink',p:23990,g:'search'}, {s:'Regard',p:24360,g:'search'}, {s:'Onlinetrade',p:24499,g:'search'} ] },
+      { id:'legend900-1tb', ord:2, name:'ADATA Legend 900 1 ТБ', price:18468,
+        spec:'1 ТБ · PCIe 4.0 · 7' + THIN + '000 МБ/с', metric:'7' + THIN + '000 МБ/с',
+        offers:[ {s:'KNS',p:18468,g:'search'}, {s:'Regard',p:18540,g:'search'}, {s:'e2e4',p:21300,g:'search'} ] },
+      { id:'nv3-1tb', ord:3, name:'Kingston NV3 1 ТБ', price:14990,
+        spec:'1 ТБ · PCIe 4.0 · 6' + THIN + '000 МБ/с', metric:'6' + THIN + '000 МБ/с',
+        offers:[ {s:'Citilink',p:14990,g:'search'}, {s:'KNS СПб',p:16185,g:'search'}, {s:'Onlinetrade',p:16200,g:'search'}, {s:'Regard',p:16490,g:'search'} ] },
+      { id:'nv3-500', ord:4, name:'Kingston NV3 500 ГБ', price:9990, tag:'мало места',
+        spec:'500 ГБ · PCIe 4.0 · 5' + THIN + '000 МБ/с', metric:'5' + THIN + '000 МБ/с',
+        offers:[ {s:'Citilink',p:9990,g:'search'}, {s:'KNS',p:10748,g:'search'}, {s:'Onlinetrade',p:11249,g:'search'} ] }
     ]},
     { id:'psu', label:'Блок питания', short:'БП', opts:[
-      { id:'pf650',  name:'DeepCool PF650',              price:4274, src:'KNS',
-        spec:'650 Вт · 80+ Standard · 52 А · 4× PCIe 8-pin', metric:'650 Вт' },
-      { id:'stc650', name:'Cougar STC 650',              price:3199, src:'DNS ~', tag:'80+ Standard',
-        spec:'650 Вт · 80+ Standard · 52 А · 2× PCIe 8-pin', metric:'650 Вт' },
-      { id:'sp10',   name:'be quiet! System Power 10 650W', price:7679, src:'KNS', tag:'80+ Bronze',
-        off:'снят с продажи',
-        spec:'650 Вт · 80+ Bronze · 54 А · 2× PCIe 8-pin', metric:'650 Вт' }
+      { id:'pf650', ord:1, name:'DeepCool PF650', price:3899,
+        spec:'650 Вт · 80+ Standard · 52 А · 4× PCIe 8-pin', metric:'650 Вт',
+        offers:[ {s:'DNS',p:3899,g:'search'}, {s:'28bit',p:3990,g:'search'}, {s:'KNS',p:4079,g:'search'}, {s:'Regard',p:4300,g:'search'} ] },
+      { id:'stc650', ord:2, name:'Cougar STC 650', price:3068,
+        spec:'650 Вт · 80+ Standard · 52 А · 2× PCIe 8-pin', metric:'650 Вт',
+        offers:[ {s:'iPioneer',p:3068,g:'search'} ] }
     ]},
     { id:'cooler', label:'Охлаждение', short:'охлаждение', opts:[
-      { id:'ag400', name:'DeepCool AG400',        price:1700, src:'Onlinetrade, KNS 1 654',
-        spec:'башня · 220 Вт · 150 мм', metric:'220 Вт' },
-      { id:'se224', name:'ID-Cooling SE-224-XTS', price:1660, src:'KNS',
-        spec:'башня · 220 Вт · 154 мм', metric:'220 Вт' },
-      { id:'af36',  name:'Arctic Freezer 36',     price:2397, src:'Yandex Market',
-        spec:'башня · n/a · 159 мм', metric:'нет данных' }
+      { id:'af36', ord:1, name:'Arctic Freezer 36', price:3120,
+        spec:'Freezer 36 CO, 3' + THIN + '120 ₽ · OLDI', metric:'нет данных',
+        offers:[ {s:'OLDI',p:3120,g:'search'}, {s:'KNS',p:3154,g:'search'} ] },
+      { id:'ag400', ord:2, name:'DeepCool AG400', price:1452,
+        spec:'башня · 220 Вт · 150 мм', metric:'220 Вт',
+        offers:[ {s:'GarantComputers',p:1452,g:'search'}, {s:'CompDay',p:1470,g:'search'}, {s:'netshopping',p:1660,g:'search'}, {s:'KNS',p:1745,g:'search'} ] },
+      { id:'se224', ord:3, name:'ID-Cooling SE-224-XTS', price:1770,
+        spec:'башня · 220 Вт · 154 мм', metric:'220 Вт',
+        offers:[ {s:'OLDI',p:1770,g:'search'}, {s:'Regard',p:2110,g:'search'} ] }
     ]},
     { id:'case', label:'Корпус', short:'корпус', opts:[
-      { id:'z-i3',    name:'Zalman i3 Neo ARGB V2',     price:5199, src:'KNS, Regard 5 220',
-        spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.' },
-      { id:'rare-m2', name:'Ardor Gaming Rare M2 ARGB', price:4999, src:'DNS ~',
-        spec:'E-ATX/ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.' },
-      { id:'airface', name:'Cougar Airface Pure Pro',   price:4399, src:'DNS ~',
-        spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.' }
+      { id:'cg580', ord:1, name:'DeepCool CG580 4F V2', price:6160,
+        spec:'ATX/mATX · 4 вентилятора · стекло', metric:'4 вент.', img:'img/case-deepcool-cg580.webp',
+        offers:[ {s:'Regard',p:6160,g:'search'} ] },
+      { id:'airface', ord:2, name:'Cougar Airface Pure Pro', price:5600,
+        spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-cougar-airface.webp',
+        offers:[ {s:'Digital-Max',p:5600,g:'search'} ] },
+      { id:'cc550', ord:3, name:'DeepCool CC550 4F', price:4170,
+        spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-deepcool-cc550.webp',
+        offers:[ {s:'Regard',p:4170,g:'search'} ] },
+      { id:'z-i3', ord:4, name:'Zalman i3 Neo ARGB V2', price:5199,
+        spec:'ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-zalman-i3-neo.webp',
+        offers:[ {s:'KNS',p:5199,g:'search'}, {s:'hardcomp',p:5280,g:'search'}, {s:'netshopping',p:5540,g:'search'}, {s:'Regard',p:5750,g:'search'} ] },
+      { id:'rare-m2', ord:5, name:'Ardor Gaming Rare M2 ARGB', price:4999,
+        spec:'E-ATX/ATX/mATX · 4 вентилятора · сетка', metric:'4 вент.', img:'img/case-ardor-rare-m2.webp',
+        offers:[ {s:'DNS',p:4999,g:'search'}, {s:'iPioneer',p:5486,g:'search'}, {s:'ProDevice',p:5990,g:'search'} ] },
+      { id:'lianli-a3', ord:6, name:'Lian Li A3-mATX', price:6530,
+        spec:'mATX/ITX · вентиляторы не указаны', metric:'415 мм', img:'img/case-lianli-a3-matx.webp',
+        offers:[ {s:'Regard',p:6530,g:'search'} ] },
+      { id:'lianli-o11', ord:7, name:'Lian Li O11 Vision-M', price:6280,
+        spec:'mATX/ITX · вентиляторы не указаны', metric:'410 мм', img:'img/case-lianli-o11-vision-m.webp',
+        offers:[ {s:'Regard',p:6280,g:'search'} ] },
+      { id:'montech-x5m', ord:8, name:'Montech X5M', price:5950,
+        spec:'mATX/ITX · вентиляторы не указаны', metric:'405 мм', img:'img/case-montech-x5m.webp',
+        offers:[ {s:'Regard',p:5950,g:'search'} ] }
     ]}
   ];
 
@@ -458,20 +593,46 @@
     ssd:'nv3-1tb', psu:'pf650', cooler:'ag400', case:'z-i3'
   };
 
+  /* Ближе к 120 000 — the closest set the real prices allow without going over:
+     119 982 ₽, 18 ₽ short of the budget. */
   var PRESETS = [
     { label:'Лучшая', set:DEFAULT },
-    { label:'Строго 120k', set:Object.assign({}, DEFAULT, { ssd:'nv3-512' }) },
+    { label:'Ближе к 120 000', set:{
+        cpu:'i5-12400f', board:'b760m-ds3h', ram:'ddr4-16', gpu:'rtx5060-8',
+        ssd:'nv3-500', psu:'stc650', cooler:'af36', case:'airface' } },
     { label:'AM5 + DDR5', set:Object.assign({}, DEFAULT, { cpu:'r5-7500f', board:'a620m-h', ram:'ddr5-16' }) },
-    { label:'Бюджет: Arc B580', set:Object.assign({}, DEFAULT, { gpu:'arc-b580' }) }
+    { label:'Бюджет', set:{
+        cpu:'i5-12400f', board:'h610m-e', ram:'ddr4-16', gpu:'rtx5060-8',
+        ssd:'nv3-500', psu:'stc650', cooler:'ag400', case:'cc550' } }
   ];
 
   var BY_ID = {};
   PARTS.forEach(function(p){ BY_ID[p.id] = p; });
   function part(id){ return BY_ID[id]; }
+
+  /* every group is ranked by its own performance axis (see `ord`); render
+     sorts on it, so the literal array order is not load-bearing. */
+  function sortOptions(){
+    PARTS.forEach(function(p){
+      p.opts.sort(function(a, b){ return a.ord - b.ord; });
+    });
+  }
+
+  function optById(id, oid){
+    var opts = part(id).opts;
+    for (var i = 0; i < opts.length; i++) if (opts[i].id === oid) return opts[i];
+    return null;
+  }
   function cur(id){
-    var p = part(id);
-    for (var i = 0; i < p.opts.length; i++) if (p.opts[i].id === state[id]) return p.opts[i];
-    return p.opts[0];
+    return optById(id, state[id]) || optById(id, DEFAULT[id]);
+  }
+  /* the cheapest option that fits, so a re-pick never depends on position */
+  function cheapestFit(id, fits){
+    var best = null;
+    part(id).opts.forEach(function(o){
+      if (fits(o) && (!best || o.price < best.price)) best = o;
+    });
+    return best;
   }
 
   var state = Object.assign({}, DEFAULT);
@@ -487,14 +648,122 @@
 
   var ui = {};
   var partCell = {};
+  var lastTotal = 0;
 
-  function specOf(o){
-    return o.rt ? o.spec + ' · RT ' + o.rt + ' %' : o.spec;
+  function specOf(o){ return o.spec; }
+
+  /* ---- floating sheets ---- */
+  var openTip = null, pinnedTip = null;
+  var openShot = null, pinnedShot = null;
+
+  function placeTip(tip, anchor){
+    var r = anchor.getBoundingClientRect();
+    var row = anchor.closest('.opt').getBoundingClientRect();
+    var b = tip.getBoundingClientRect();
+    var w = b.width, h = b.height, m = 8;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.min(r.right - w, vw - w - m);
+    if (left < m) left = m;
+    var top = row.top - h - 6;
+    if (top < m) top = row.bottom + 6;
+    if (top + h > vh - m) top = Math.max(m, vh - h - m);
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
   }
 
-  /* the price came from a search snippet, not a store page — the footnote's ~ */
-  function searchPriced(o){
-    return o.src.split(/[,·]/)[0].indexOf('~') !== -1;
+  function showTip(tip, anchor){
+    if (openTip === tip) return;
+    hideTip();
+    tip.hidden = false;
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    placeTip(tip, anchor);
+    openTip = tip;
+  }
+  function hideTip(){
+    if (!openTip) return;
+    openTip.hidden = true;
+    openTip = null;
+    pinnedTip = null;
+  }
+
+  function placeShot(sheet, row){
+    var b = sheet.getBoundingClientRect();
+    var w = b.width, h = b.height, m = 8, gap = 8;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var left = row.right + gap;
+    var top = row.top + row.height / 2 - h / 2;
+    if (left + w > vw - m) left = row.left - gap - w;
+    if (left < m){
+      /* no room beside the row: go above it, else below, aligned to its edge */
+      left = Math.min(Math.max(m, row.left), vw - w - m);
+      top = row.top - h - gap;
+      if (top < m) top = row.bottom + gap;
+    }
+    top = Math.max(m, Math.min(top, vh - h - m));
+    sheet.style.left = Math.round(left) + 'px';
+    sheet.style.top = Math.round(top) + 'px';
+  }
+
+  function showShot(o){
+    if (!o.sheet) return;
+    if (openShot === o.sheet) return;
+    hideShot();
+    o.sheet.hidden = false;
+    o.sheet.style.left = '0px';
+    o.sheet.style.top = '0px';
+    placeShot(o.sheet, o.rowEl.getBoundingClientRect());
+    openShot = o.sheet;
+  }
+  function hideShot(){
+    if (!openShot) return;
+    openShot.hidden = true;
+    openShot = null;
+    pinnedShot = null;
+  }
+
+  function buildTip(o){
+    var tip = el('div', 'tip');
+    tip.id = 'tip-' + o.id;
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    o.offers.forEach(function(of){
+      var row = el('div', 'tip-row');
+      row.appendChild(el('span', 'tip-shop', of.s));
+      row.appendChild(el('span', 'tip-price', money(of.p)));
+      row.appendChild(el('span', 'tip-ev', of.g === 'page' ? 'карточка' : 'поиск'));
+      tip.appendChild(row);
+    });
+    if (o.offers.length === 1) tip.appendChild(el('div', 'tip-note', 'других предложений не найдено'));
+    document.body.appendChild(tip);
+    return tip;
+  }
+
+  function bindTip(priceEl, tip){
+    priceEl.addEventListener('mouseenter', function(){ showTip(tip, priceEl); });
+    priceEl.addEventListener('mouseleave', function(){ if (pinnedTip !== tip) hideTip(); });
+    priceEl.addEventListener('focus', function(){ showTip(tip, priceEl); });
+    priceEl.addEventListener('blur', function(){ if (pinnedTip !== tip) hideTip(); });
+    priceEl.addEventListener('click', function(e){
+      e.preventDefault();           /* a tap on the price reads it, it does not pick the row */
+      if (pinnedTip === tip) hideTip();
+      else { pinnedTip = tip; showTip(tip, priceEl); }
+    });
+  }
+
+  function buildShot(o){
+    var sheet = el('div', 'shot');
+    var im = el('img');
+    im.src = o.img;
+    im.alt = 'Корпус ' + o.name;
+    im.width = 198;
+    im.height = 198;
+    im.loading = 'lazy';
+    im.decoding = 'async';
+    sheet.appendChild(im);
+    sheet.hidden = true;
+    document.body.appendChild(sheet);
+    o.sheet = sheet;
   }
 
   function buildPanels(){
@@ -503,96 +772,86 @@
       var lg = document.createElement('legend');
       lg.className = 'part-head';
 
-      var nm = document.createElement('span');
-      nm.className = 'part-name';
-      nm.textContent = p.label;
-
-      var ct = document.createElement('span');
-      ct.className = 'part-count';
-
-      var pr = document.createElement('span');
-      pr.className = 'part-price';
-      pr.textContent = money(p.opts[0].price);
+      var nm = el('span', 'part-name', p.label);
+      var ct = el('span', 'part-count');
+      var pr = el('span', 'part-price', money(cur(p.id).price));
 
       lg.appendChild(nm);
       lg.appendChild(ct);
       lg.appendChild(pr);
 
-      var box = document.createElement('div');
-      box.className = 'opts';
+      var box = el('div', 'opts');
       ui[p.id] = { priceEl: pr, countEl: ct, rows: {} };
 
       p.opts.forEach(function(o){
-        var lb = document.createElement('label');
-        lb.className = 'opt';
+        var lb = el('label', 'opt');
 
         var inp = document.createElement('input');
         inp.type = 'radio';
         inp.name = p.id;
         inp.value = o.id;
 
-        var txt = document.createElement('span');
-        txt.className = 'opt-text';
+        var txt = el('span', 'opt-text');
+        var nameEl = el('span', 'opt-name');
 
-        var nameEl = document.createElement('span');
-        nameEl.className = 'opt-name';
-        var nameSpan = document.createElement('span');
-        nameSpan.className = 'oname';
-        nameSpan.textContent = o.name;
-        nameEl.appendChild(nameSpan);
-        if (o.tag){
-          var tagEl = document.createElement('span');
-          tagEl.className = 'opt-tag';
-          tagEl.textContent = o.tag;
-          nameEl.appendChild(tagEl);
+        if (o.img){
+          var dot = el('button', 'shot-dot');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'Фото: ' + o.name);
+          dot.addEventListener('click', function(e){
+            e.preventDefault();
+            e.stopPropagation();
+            if (pinnedShot === o.id) hideShot();
+            else { pinnedShot = o.id; showShot(o); }
+          });
+          nameEl.appendChild(dot);
+          buildShot(o);
         }
 
-        var subEl = document.createElement('span');
-        subEl.className = 'opt-sub';
-        subEl.textContent = specOf(o);
+        nameEl.appendChild(el('span', 'oname', o.name));
+        if (o.tag) nameEl.appendChild(el('span', 'opt-tag', o.tag));
 
+        var subEl = el('span', 'opt-sub', specOf(o));
         txt.appendChild(nameEl);
         txt.appendChild(subEl);
 
-        var perfEl = document.createElement('span');
-        perfEl.className = 'opt-perf';
+        var perfEl = el('span', 'opt-perf');
         if (o.perf){
-          var track = document.createElement('span');
-          track.className = 'pbar';
-          var fill = document.createElement('span');
-          fill.className = 'pfill';
+          var track = el('span', 'pbar');
+          var fill = el('span', 'pfill');
           fill.style.width = o.perf.v + '%';
           track.appendChild(fill);
-          var pnum = document.createElement('span');
-          pnum.className = 'pnum';
-          pnum.textContent = (o.perf.range || o.perf.v) + ' %';
           perfEl.appendChild(track);
-          perfEl.appendChild(pnum);
+          perfEl.appendChild(el('span', 'pnum', (o.perf.range || o.perf.v) + ' %'));
+          if (o.rt) perfEl.appendChild(el('span', 'prt', 'трассировка ' + o.rt + ' %'));
         } else if (o.metric){
-          var met = document.createElement('span');
-          met.className = 'pmetric';
-          met.textContent = o.metric;
-          perfEl.appendChild(met);
+          perfEl.appendChild(el('span', 'pmetric', o.metric));
         }
 
-        var priceEl = document.createElement('span');
-        priceEl.className = 'opt-price';
-        if (searchPriced(o)){
-          var tl = document.createElement('span');
-          tl.className = 'tilde';
-          tl.textContent = '~';
-          priceEl.appendChild(tl);
-        }
-        priceEl.appendChild(document.createTextNode(money(o.price)));
+        var tip = buildTip(o);
+        var priceEl = el('span', 'opt-price', money(o.price));
+        priceEl.tabIndex = 0;
+        priceEl.setAttribute('aria-describedby', tip.id);
+        bindTip(priceEl, tip);
 
-        lb.title = specOf(o);
         lb.appendChild(inp);
         lb.appendChild(txt);
         lb.appendChild(perfEl);
         lb.appendChild(priceEl);
         box.appendChild(lb);
 
+        o.rowEl = lb;
         ui[p.id].rows[o.id] = { input: inp, sub: subEl };
+
+        if (o.img){
+          lb.addEventListener('mouseenter', function(){ showShot(o); });
+          lb.addEventListener('mouseleave', function(){ if (pinnedShot !== o.id) hideShot(); });
+          lb.addEventListener('focusin', function(){ showShot(o); });
+          lb.addEventListener('focusout', function(e){
+            if (lb.contains(e.relatedTarget)) return;
+            if (pinnedShot !== o.id) hideShot();
+          });
+        }
       });
 
       fs.appendChild(lg);
@@ -603,19 +862,10 @@
 
   function buildParts(){
     PARTS.forEach(function(p){
-      var cell = document.createElement('div');
-      cell.className = 'pcell';
-
-      var lab = document.createElement('span');
-      lab.className = 'plabel';
-      lab.textContent = p.short;
-
-      var nm = document.createElement('span');
-      nm.className = 'pname';
-
-      var pr = document.createElement('span');
-      pr.className = 'pprice';
-
+      var cell = el('div', 'pcell');
+      var lab = el('span', 'plabel', p.short);
+      var nm = el('span', 'pname');
+      var pr = el('span', 'pprice');
       cell.appendChild(lab);
       cell.appendChild(nm);
       cell.appendChild(pr);
@@ -641,74 +891,35 @@
 
   /* why an option cannot be picked right now, or null */
   function reasonFor(pid, o){
-    if (o.off) return o.off;
     if (pid === 'board'){
       var cpu = cur('cpu');
-      if (o.socket !== cpu.socket) return o.socket + '-плата — нужен процессор ' + cpu.socket;
+      if (o.socket !== cpu.socket)
+        return 'сокет ' + o.socket + ' — не подходит к ' + cpu.nick + ' (' + cpu.socket + ')';
     }
     if (pid === 'ram'){
       var b = cur('board');
-      if (o.mem !== b.mem){
-        var sockets = [];
-        part('board').opts.forEach(function(x){
-          if (x.mem === o.mem && !x.off && sockets.indexOf(x.socket) === -1) sockets.push(x.socket);
-        });
-        return o.mem + ' — нужна плата ' + sockets.join(' или ');
-      }
+      if (o.mem !== b.mem)
+        return o.mem + ' — не подходит к плате с ' + b.mem;
     }
     return null;
   }
 
-  function apply(cause){
-    var cpu = cur('cpu');
-    var board = cur('board');
-    var boardChanged = false;
-    var ramChanged = false;
+  var narrow = window.matchMedia('(max-width:559px)');
 
-    if (board.socket !== cpu.socket || board.off){
-      var nb = null;
-      part('board').opts.forEach(function(o){
-        if (!nb && o.socket === cpu.socket && !o.off) nb = o;
-      });
-      if (nb){ state.board = nb.id; board = nb; boardChanged = true; }
-    }
-
-    var ram = cur('ram');
-    if (ram.mem !== board.mem){
-      var nr = null;
-      part('ram').opts.forEach(function(o){
-        if (!nr && o.mem === board.mem && !o.off) nr = o;
-      });
-      if (nr){ state.ram = nr.id; ram = nr; ramChanged = true; }
-    }
-
-    var total = 0;
-    PARTS.forEach(function(p){
-      var rows = ui[p.id];
-      var offCount = 0;
-      p.opts.forEach(function(o){
-        var row = rows.rows[o.id];
-        var reason = reasonFor(p.id, o);
-        if (reason) offCount++;
-        row.input.disabled = !!reason;
-        row.sub.textContent = reason || specOf(o);
-        row.input.checked = (state[p.id] === o.id);
-      });
-      var chosen = cur(p.id);
-      rows.priceEl.textContent = money(chosen.price);
-      var left = p.opts.length - offCount;
-      rows.countEl.textContent = left < p.opts.length
-        ? 'доступно ' + left + ' из ' + p.opts.length
-        : '';
-      partCell[p.id].name.textContent = chosen.name;
-      partCell[p.id].price.textContent = money(chosen.price);
-      total += chosen.price;
-    });
-
-    totalEl.textContent = money(total);
-
+  function updateDelta(total){
     var d = total - BUDGET;
-    if (d === 0){
+    if (narrow.matches){
+      if (d === 0){
+        deltaEl.textContent = 'ровно ' + num(BUDGET);
+        deltaEl.dataset.tone = 'flat';
+      } else if (d < 0){
+        deltaEl.textContent = money(-d) + ' до ' + num(BUDGET);
+        deltaEl.dataset.tone = 'ok';
+      } else {
+        deltaEl.textContent = money(d) + ' сверх ' + num(BUDGET);
+        deltaEl.dataset.tone = 'warn';
+      }
+    } else if (d === 0){
       deltaEl.textContent = 'Ровно ' + money(BUDGET);
       deltaEl.dataset.tone = 'flat';
     } else if (d < 0){
@@ -719,27 +930,69 @@
       deltaEl.dataset.tone = 'warn';
     }
     barEl.classList.toggle('over', d > 0);
+  }
+
+  function apply(cause){
+    var cpu = cur('cpu');
+    var board = cur('board');
+    var boardChanged = false;
+    var ramChanged = false;
+
+    if (board.socket !== cpu.socket){
+      var nb = cheapestFit('board', function(o){ return o.socket === cpu.socket; });
+      if (nb){ state.board = nb.id; board = nb; boardChanged = true; }
+    }
+
+    var ram = cur('ram');
+    if (ram.mem !== board.mem){
+      var nr = cheapestFit('ram', function(o){ return o.mem === board.mem; });
+      if (nr){ state.ram = nr.id; ram = nr; ramChanged = true; }
+    }
+
+    var total = 0;
+    PARTS.forEach(function(p){
+      var rows = ui[p.id];
+      var fitCount = 0;
+      p.opts.forEach(function(o){
+        var row = rows.rows[o.id];
+        var reason = reasonFor(p.id, o);
+        if (!reason) fitCount++;
+        row.input.disabled = !!reason;
+        row.sub.textContent = reason || specOf(o);
+        o.rowEl.title = reason || specOf(o);
+        row.input.checked = (state[p.id] === o.id);
+      });
+      var chosen = cur(p.id);
+      rows.priceEl.textContent = money(chosen.price);
+      rows.countEl.textContent = fitCount < p.opts.length
+        ? 'подходит ' + fitCount + ' из ' + p.opts.length
+        : '';
+      partCell[p.id].name.textContent = chosen.name;
+      partCell[p.id].price.textContent = money(chosen.price);
+      total += chosen.price;
+    });
+
+    totalEl.textContent = money(total);
+    lastTotal = total;
+    updateDelta(total);
 
     PRESETS.forEach(function(pr){
       var on = PARTS.every(function(p){ return pr.set[p.id] === state[p.id]; });
       pr.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
 
+    /* one short sentence — it has to survive two clamped lines on a phone */
     if (cause === 'cpu' && (boardChanged || ramChanged)){
-      var bits = [];
-      if (boardChanged) bits.push('плата → ' + board.nick);
-      if (ramChanged) bits.push('память → ' + ram.nick);
-      noticeEl.textContent = cpu.nick + ' — ' + cpu.socket + ': ' + bits.join(', ');
+      noticeEl.textContent = cpu.socket + ' → ' + board.nick
+        + (ramChanged ? ', ' + ram.mem + '-' + ram.speed : '');
       noticeEl.dataset.empty = 'false';
     } else if (cause === 'board' && ramChanged){
-      noticeEl.textContent = board.nick + ' — ' + board.mem + ': память → ' + ram.nick;
+      noticeEl.textContent = board.nick + ' → ' + ram.mem + '-' + ram.speed;
       noticeEl.dataset.empty = 'false';
     } else {
       noticeEl.textContent = '';
       noticeEl.dataset.empty = 'true';
     }
-    /* the slot is one line and never grows: the full sentence lives here */
-    noticeEl.title = noticeEl.textContent;
   }
 
   grid.addEventListener('change', function(e){
@@ -749,6 +1002,20 @@
     apply(t.name);
   });
 
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    hideTip();
+    hideShot();
+  });
+  document.addEventListener('pointerdown', function(e){
+    var t = e.target;
+    if (openTip && pinnedTip && !t.closest('.opt-price')) hideTip();
+    if (openShot && pinnedShot && !t.closest('.opt') && !t.closest('.shot')) hideShot();
+  });
+  window.addEventListener('resize', function(){ hideTip(); hideShot(); });
+  if (narrow.addEventListener) narrow.addEventListener('change', function(){ updateDelta(lastTotal); });
+
+  sortOptions();
   buildPanels();
   buildParts();
   buildShortcuts();
