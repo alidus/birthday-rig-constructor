@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rig constructor — 120 000 ₽ gaming PC</title>
+<style>
+  :root{
+    --paper:#f7f4ed;
+    --paper-2:#f1ece2;
+    --ink:#1b1a17;
+    --tone-2:#565148;
+    --tone-3:#6f6a5e;
+    --rule:#d8d2c4;
+    --rule-2:#b6ae9d;
+    --accent:#8c2f1c;
+    --s1:15px;
+    --s2:19px;
+    --s3:27px;
+    --serif: ui-serif, Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --pad:32px;
+  }
+  @media (max-width:640px){ :root{ --pad:20px } }
+
+  *,*::before,*::after{ box-sizing:border-box }
+  [hidden]{ display:none !important }
+
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:var(--s1);
+    line-height:1.45;
+  }
+  ::selection{ background:#e6d6cd }
+
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px }
+
+  .vh{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+  }
+
+  /* bottom padding tracks the measured bar height so the last row and the
+     footnote are never trapped behind it at the end of the page */
+  .wrap{ max-width:1120px; margin:0 auto; padding:44px var(--pad) calc(40px + var(--bar-h, 84px)) }
+
+  /* ---- header ---- */
+  .sheet{ border-bottom:1px solid var(--rule-2); padding-bottom:16px; margin-bottom:22px }
+  .meta{ margin:0; color:var(--tone-3) }
+  h1{
+    font-family:var(--serif);
+    font-size:var(--s3);
+    font-weight:400;
+    line-height:1.15;
+    letter-spacing:-0.01em;
+    margin:8px 0 6px;
+  }
+  .lede{ margin:0; max-width:64ch; color:var(--tone-2) }
+
+  .presets{ display:flex; flex-wrap:wrap; gap:8px; margin-top:18px }
+  .presets button{
+    font:inherit;
+    color:var(--tone-2);
+    background:transparent;
+    border:1px solid var(--rule-2);
+    border-radius:3px;
+    padding:6px 11px;
+    cursor:pointer;
+    transition:color 120ms, border-color 120ms;
+  }
+  .presets button:hover{ color:var(--ink); border-color:var(--tone-2) }
+  .presets button[aria-pressed="true"]{ color:var(--accent); border-color:var(--accent) }
+
+  .notice{
+    margin:0 0 24px;
+    padding:2px 0 2px 12px;
+    border-left:3px solid var(--accent);
+    color:var(--ink);
+  }
+
+  /* ---- panels ---- */
+  .grid{ display:grid; grid-template-columns:1fr; gap:0 52px; align-items:start }
+  @media (min-width:900px){ .grid{ grid-template-columns:1fr 1fr } }
+
+  fieldset{
+    border:0;
+    min-width:0;
+    margin:0 0 30px;
+    padding:0;
+  }
+  .part-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    width:100%;
+    margin:0;
+    padding:10px 0 3px;
+    border-top:1px solid var(--rule-2);
+  }
+  .part-name{ font-family:var(--serif); font-size:var(--s2); font-weight:400; white-space:nowrap }
+  .part-price{
+    font-family:var(--mono);
+    font-size:var(--s2);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+
+  .opt{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    column-gap:12px;
+    align-items:center;
+    min-height:48px;
+    padding:5px 2px 5px 9px;
+    border-top:1px solid var(--rule);
+    border-left:3px solid transparent;
+    cursor:pointer;
+    transition:background-color 120ms, border-color 120ms;
+  }
+  .opt:hover{ background:var(--paper-2) }
+  .opt input{
+    width:15px; height:15px; margin:0;
+    accent-color:var(--accent);
+  }
+  .opt input:focus-visible{ outline:none }
+  .opt:has(input:focus-visible){ outline:2px solid var(--accent); outline-offset:-2px }
+  @supports not selector(:has(*)){
+    .opt input:focus-visible{ outline:2px solid var(--accent); outline-offset:2px }
+  }
+
+  .opt-text{ display:flex; flex-direction:column; min-width:0 }
+  .opt-name{ font-weight:600; line-height:1.3 }
+  .opt-sub{ color:var(--tone-3); line-height:1.35 }
+
+  .opt-tag{
+    font-weight:400;
+    color:var(--tone-3);
+    border:1px solid var(--rule);
+    border-radius:2px;
+    padding:0 4px;
+    margin-left:4px;
+    white-space:nowrap;
+  }
+
+  .opt-price{
+    font-family:var(--mono);
+    font-size:var(--s1);
+    font-variant-numeric:tabular-nums;
+    text-align:right;
+    white-space:nowrap;
+  }
+
+  .opt:has(input:checked){ border-left-color:var(--accent) }
+  .opt:has(input:checked) .opt-price{ color:var(--accent) }
+
+  .opt:has(input:disabled){ cursor:not-allowed; background:transparent }
+  .opt:has(input:disabled) .opt-name{ color:var(--tone-3); font-weight:400 }
+  .opt:has(input:disabled) .opt-sub{ color:var(--tone-3) }
+  .opt:has(input:disabled) .opt-price{ color:var(--tone-3); text-decoration:line-through }
+  .opt:has(input:disabled) .opt-tag{ color:var(--tone-3) }
+
+  /* ---- footnote ---- */
+  .foot{
+    margin:0;
+    padding-top:14px;
+    border-top:1px solid var(--rule);
+    color:var(--tone-3);
+    max-width:72ch;
+  }
+
+  /* ---- sticky total ---- */
+  .bar{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    background:var(--paper);
+    border-top:1px solid var(--rule-2);
+    transition:border-color 120ms;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .bar.over{ border-top-color:var(--accent) }
+
+  .bar-in{
+    max-width:1120px;
+    margin:0 auto;
+    padding:11px var(--pad) 13px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:4px 28px;
+  }
+  .sum{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px }
+  .total{
+    font-family:var(--mono);
+    font-size:var(--s3);
+    font-variant-numeric:tabular-nums;
+    line-height:1.1;
+    color:var(--accent);
+  }
+  .over{ color:var(--accent) }
+  .delta{ color:var(--tone-2) }
+  .delta[data-tone="warn"]{ color:var(--accent) }
+
+  .brk-box{ max-width:100% }
+  .brk-box > summary{
+    color:var(--tone-3);
+    cursor:pointer;
+    width:max-content;
+    padding:4px 0 1px;
+  }
+  @media (min-width:560px){ .brk-box > summary{ display:none } }
+
+  .brk{
+    display:flex;
+    flex-wrap:wrap;
+    gap:3px 18px;
+    font-size:var(--s1);
+    color:var(--tone-3);
+    max-width:100%;
+  }
+  .brk-i{ white-space:nowrap }
+  .brk-v{
+    font-family:var(--mono);
+    font-variant-numeric:tabular-nums;
+    color:var(--tone-2);
+  }
+  @media (max-width:759px){ .brk{ justify-content:flex-start } }
+
+  /* one line: total + delta, breakdown behind a closed disclosure */
+  @media (max-width:559px){
+    .bar-in{ display:block; padding:9px var(--pad) 9px }
+    .sum{ flex-wrap:nowrap; justify-content:space-between; gap:0 8px; width:100% }
+    .total{ font-size:var(--s2) }
+    .delta{ white-space:nowrap }
+    .over{ display:none }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="sheet">
+    <p class="meta">Build sheet · Lysva, Perm Krai · 09.12.2026</p>
+    <h1>Rig constructor</h1>
+    <p class="lede">Eight parts, one choice each. Anything that does not fit the chosen CPU or board stays visible, greyed out, with the reason.</p>
+    <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+  </header>
+
+  <p class="notice" id="notice" hidden></p>
+  <main class="grid" id="grid"></main>
+
+  <p class="foot">Prices are for Lysva, Perm Krai, collected 09.12.2026. A ~ marks a price taken from a search snippet rather than a store page — DNS blocks automated reads — so check the store again before paying.</p>
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="sum">
+      <span class="vh">Build total</span>
+      <span class="total" id="total" aria-live="polite">—</span>
+      <span class="over" id="over" hidden>over budget</span>
+      <span class="delta" id="delta" data-tone="flat">—</span>
+    </div>
+    <details class="brk-box" id="brkBox">
+      <summary>breakdown</summary>
+      <div class="brk" id="brk"></div>
+    </details>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var BUDGET = 120000;
+  var THIN = '\u202F';
+  var nf = new Intl.NumberFormat('ru-RU');
+
+  function num(n){ return nf.format(n).replace(/\u00A0/g, THIN); }
+  function money(n){ return num(n) + THIN + '₽'; }
+
+  var PARTS = [
+    { id:'cpu', label:'Processor', short:'CPU', opts:[
+      { id:'i5-14400f', name:'Intel Core i5-14400F', price:13490, src:'XCOM, 28bit 12 490', socket:'LGA1700' },
+      { id:'i5-12400f', name:'Intel Core i5-12400F', price:12546, src:'KNS', socket:'LGA1700' },
+      { id:'r5-7500f',  name:'AMD Ryzen 5 7500F',   price:12690, src:'XCOM', socket:'AM5' },
+      { id:'r7-5700x',  name:'AMD Ryzen 7 5700X',   price:15065, src:'XCOM', socket:'AM4' },
+      { id:'r5-5600',   name:'AMD Ryzen 5 5600',    price:11802, src:'KNS', socket:'AM4' }
+    ]},
+    { id:'board', label:'Motherboard', short:'Board', opts:[
+      { id:'h610m-e',   name:'MSI PRO H610M-E DDR4',      price:5490, src:'28bit · Onlinetrade 6 030', socket:'LGA1700', mem:'DDR4', note:'2 slots, no XMP control' },
+      { id:'b760m-ds3h',name:'Gigabyte B760M DS3H DDR4',  price:8760, src:'Yandex Market', socket:'LGA1700', mem:'DDR4', note:'4 slots, XMP' },
+      { id:'b550m-vdh', name:'MSI B550M PRO-VDH',         price:9128, src:'XCOM · KNS 9 936', socket:'AM4', mem:'DDR4', note:'4 slots, PCIe 4.0' },
+      { id:'a620m-h',   name:'Gigabyte A620M H',          price:6934, src:'XCOM', socket:'AM5', mem:'DDR5', note:'2 slots, weak VRM' }
+    ]},
+    { id:'ram', label:'Memory', short:'RAM', opts:[
+      { id:'ddr4-16', name:'DDR4-3200 16 GB (2×8)',  price:14599, src:'DNS ~, Patriot Viper / FURY', mem:'DDR4' },
+      { id:'ddr4-32', name:'DDR4-3200 32 GB (2×16)', price:27937, src:'Ozon, FURY Beast', mem:'DDR4' },
+      { id:'ddr5-16', name:'DDR5-5600 16 GB (2×8)',  price:27479, src:'Ozon, FURY', mem:'DDR5' },
+      { id:'ddr5-32', name:'DDR5-6000 32 GB (2×16)', price:55468, src:'Pryxa, FURY Beast', mem:'DDR5' }
+    ]},
+    { id:'gpu', label:'Graphics card', short:'GPU', opts:[
+      { id:'rx9060xt-16', name:'Radeon RX 9060 XT 16 GB',  price:54819, src:'WB, leaves 67 260 elsewhere', tag:'best value' },
+      { id:'rtx5060ti-16',name:'GeForce RTX 5060 Ti 16 GB',price:80687, src:'Ozon, Palit' },
+      { id:'arc-b580',    name:'Intel Arc B580 12 GB',     price:41240, src:'WB, sale' },
+      { id:'rtx5060-8',   name:'GeForce RTX 5060 8 GB',    price:55000, src:'DNS ~, median' },
+      { id:'rtx5060ti-8', name:'GeForce RTX 5060 Ti 8 GB', price:61200, src:'DNS ~, KNS 66 196', tag:"the offer's card" }
+    ]},
+    { id:'ssd', label:'Storage', short:'SSD', opts:[
+      { id:'nv3-1tb',      name:'Kingston NV3 1 TB',          price:15990, src:'Citilink, DNS ~13 799' },
+      { id:'990evo-1tb',   name:'Samsung 990 EVO Plus 1 TB',  price:17599, src:'DNS ~' },
+      { id:'legend900-1tb',name:'ADATA Legend 900 1 TB',      price:18468, src:'KNS, Regard 18 540' },
+      { id:'nv3-512',      name:'Kingston NV3 512 GB',        price:10748, src:'KNS', tag:'too small' }
+    ]},
+    { id:'psu', label:'Power supply', short:'PSU', opts:[
+      { id:'pf650',  name:'DeepCool PF650',              price:4274, src:'KNS' },
+      { id:'stc650', name:'Cougar STC 650',              price:3199, src:'DNS ~', tag:'80+ Standard' },
+      { id:'sp10',   name:'be quiet! System Power 10 650W', price:7679, src:'KNS', off:'EOL — out of stock 60+ days' }
+    ]},
+    { id:'cooler', label:'CPU cooler', short:'Cooler', opts:[
+      { id:'ag400', name:'DeepCool AG400',        price:1700, src:'Onlinetrade, KNS 1 654' },
+      { id:'se224', name:'ID-Cooling SE-224-XTS', price:1660, src:'KNS' },
+      { id:'af36',  name:'Arctic Freezer 36',     price:2397, src:'Yandex Market' }
+    ]},
+    { id:'case', label:'Case', short:'Case', opts:[
+      { id:'z-i3',    name:'Zalman i3 Neo ARGB V2',     price:5199, src:'KNS, Regard 5 220' },
+      { id:'rare-m2', name:'Ardor Gaming Rare M2 ARGB', price:4999, src:'DNS ~' },
+      { id:'airface', name:'Cougar Airface Pure Pro',   price:4399, src:'DNS ~' }
+    ]}
+  ];
+
+  var DEFAULT = {
+    cpu:'i5-14400f', board:'h610m-e', ram:'ddr4-16', gpu:'rx9060xt-16',
+    ssd:'nv3-1tb', psu:'pf650', cooler:'ag400', case:'z-i3'
+  };
+
+  var PRESETS = [
+    { label:'Best pick', set:DEFAULT },
+    { label:'Hard 120k', set:Object.assign({}, DEFAULT, { ssd:'nv3-512' }) },
+    { label:'AM5 + DDR5', set:Object.assign({}, DEFAULT, { cpu:'r5-7500f', board:'a620m-h', ram:'ddr5-16' }) },
+    { label:'Budget: Arc B580', set:Object.assign({}, DEFAULT, { gpu:'arc-b580' }) }
+  ];
+
+  var BY_ID = {};
+  PARTS.forEach(function(p){ BY_ID[p.id] = p; });
+  function part(id){ return BY_ID[id]; }
+  function cur(id){
+    var p = part(id);
+    for (var i = 0; i < p.opts.length; i++) if (p.opts[i].id === state[id]) return p.opts[i];
+    return p.opts[0];
+  }
+
+  var state = Object.assign({}, DEFAULT);
+
+  var grid = document.getElementById('grid');
+  var brk = document.getElementById('brk');
+  var noticeEl = document.getElementById('notice');
+  var totalEl = document.getElementById('total');
+  var deltaEl = document.getElementById('delta');
+  var overEl = document.getElementById('over');
+  var barEl = document.getElementById('bar');
+  var presetsEl = document.getElementById('presets');
+  var brkBox = document.getElementById('brkBox');
+  var narrow = window.matchMedia('(max-width: 559px)');
+
+  var ui = {};
+  var brkVal = {};
+
+  function subOf(o){
+    return o.note ? o.src + ' · ' + o.note : o.src;
+  }
+
+  function buildPanels(){
+    PARTS.forEach(function(p){
+      var fs = document.createElement('fieldset');
+      var lg = document.createElement('legend');
+      lg.className = 'part-head';
+
+      var nm = document.createElement('span');
+      nm.className = 'part-name';
+      nm.textContent = p.label;
+
+      var pr = document.createElement('span');
+      pr.className = 'part-price';
+      pr.textContent = money(p.opts[0].price);
+
+      lg.appendChild(nm);
+      lg.appendChild(pr);
+
+      var box = document.createElement('div');
+      box.className = 'opts';
+      ui[p.id] = { priceEl: pr, rows: {} };
+
+      p.opts.forEach(function(o){
+        var lb = document.createElement('label');
+        lb.className = 'opt';
+
+        var inp = document.createElement('input');
+        inp.type = 'radio';
+        inp.name = p.id;
+        inp.value = o.id;
+
+        var txt = document.createElement('span');
+        txt.className = 'opt-text';
+
+        var nameEl = document.createElement('span');
+        nameEl.className = 'opt-name';
+        nameEl.textContent = o.name;
+        if (o.tag){
+          var tagEl = document.createElement('span');
+          tagEl.className = 'opt-tag';
+          tagEl.textContent = o.tag;
+          nameEl.appendChild(document.createTextNode(' '));
+          nameEl.appendChild(tagEl);
+        }
+
+        var subEl = document.createElement('span');
+        subEl.className = 'opt-sub';
+        subEl.textContent = subOf(o);
+
+        txt.appendChild(nameEl);
+        txt.appendChild(subEl);
+
+        var priceEl = document.createElement('span');
+        priceEl.className = 'opt-price';
+        priceEl.textContent = money(o.price);
+
+        lb.appendChild(inp);
+        lb.appendChild(txt);
+        lb.appendChild(priceEl);
+        box.appendChild(lb);
+
+        ui[p.id].rows[o.id] = { input: inp, sub: subEl };
+      });
+
+      fs.appendChild(lg);
+      fs.appendChild(box);
+      grid.appendChild(fs);
+    });
+  }
+
+  function buildBreakdown(){
+    PARTS.forEach(function(p){
+      var item = document.createElement('span');
+      item.className = 'brk-i';
+      var lab = document.createElement('span');
+      lab.textContent = p.short + ' ';
+      var val = document.createElement('span');
+      val.className = 'brk-v';
+      item.appendChild(lab);
+      item.appendChild(val);
+      brk.appendChild(item);
+      brkVal[p.id] = val;
+    });
+  }
+
+  function buildPresets(){
+    PRESETS.forEach(function(pr){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = pr.label;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function(){
+        Object.assign(state, pr.set);
+        apply('preset');
+      });
+      presetsEl.appendChild(b);
+      pr.btn = b;
+    });
+  }
+
+  /* why an option cannot be picked right now, or null */
+  function reasonFor(pid, o){
+    if (o.off) return o.off;
+    if (pid === 'board'){
+      var cpu = cur('cpu');
+      if (o.socket !== cpu.socket) return o.socket + ' board — needs an ' + cpu.socket + ' CPU';
+    }
+    if (pid === 'ram'){
+      var b = cur('board');
+      if (o.mem !== b.mem){
+        var sockets = [];
+        part('board').opts.forEach(function(x){
+          if (x.mem === o.mem && !x.off && sockets.indexOf(x.socket) === -1) sockets.push(x.socket);
+        });
+        return o.mem + ' — needs an ' + sockets.join(' or ') + ' board';
+      }
+    }
+    return null;
+  }
+
+  function apply(cause){
+    var cpu = cur('cpu');
+    var board = cur('board');
+    var boardChanged = false;
+    var ramChanged = false;
+
+    if (board.socket !== cpu.socket || board.off){
+      var nb = null;
+      part('board').opts.forEach(function(o){
+        if (!nb && o.socket === cpu.socket && !o.off) nb = o;
+      });
+      if (nb){ state.board = nb.id; board = nb; boardChanged = true; }
+    }
+
+    var ram = cur('ram');
+    if (ram.mem !== board.mem){
+      var nr = null;
+      part('ram').opts.forEach(function(o){
+        if (!nr && o.mem === board.mem && !o.off) nr = o;
+      });
+      if (nr){ state.ram = nr.id; ram = nr; ramChanged = true; }
+    }
+
+    var total = 0;
+    PARTS.forEach(function(p){
+      var rows = ui[p.id];
+      p.opts.forEach(function(o){
+        var row = rows.rows[o.id];
+        var reason = reasonFor(p.id, o);
+        row.input.disabled = !!reason;
+        row.sub.textContent = reason || subOf(o);
+        row.input.checked = (state[p.id] === o.id);
+      });
+      var chosen = cur(p.id);
+      rows.priceEl.textContent = money(chosen.price);
+      brkVal[p.id].textContent = num(chosen.price);
+      total += chosen.price;
+    });
+
+    totalEl.textContent = money(total);
+
+    var d = total - BUDGET;
+    if (d === 0){
+      deltaEl.textContent = 'exactly the ' + money(BUDGET) + ' budget';
+      deltaEl.dataset.tone = 'flat';
+    } else {
+      deltaEl.textContent = (d < 0 ? '\u2212' : '+') + money(Math.abs(d)) + ' vs ' + money(BUDGET) + ' budget';
+      deltaEl.dataset.tone = d < 0 ? 'ok' : 'warn';
+    }
+    overEl.hidden = d <= 0;
+    barEl.classList.toggle('over', d > 0);
+
+    PRESETS.forEach(function(pr){
+      var on = PARTS.every(function(p){ return pr.set[p.id] === state[p.id]; });
+      pr.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    if (cause === 'cpu' && (boardChanged || ramChanged)){
+      var bits = [];
+      if (boardChanged) bits.push('board → ' + board.name);
+      if (ramChanged) bits.push('memory → ' + ram.name);
+      noticeEl.textContent = cpu.name + ' is ' + cpu.socket + ' — ' + bits.join(', ') + '.';
+      noticeEl.hidden = false;
+    } else if (cause === 'board' && ramChanged){
+      noticeEl.textContent = board.name + ' takes ' + board.mem + ' — memory → ' + ram.name + '.';
+      noticeEl.hidden = false;
+    } else {
+      noticeEl.textContent = '';
+      noticeEl.hidden = true;
+    }
+  }
+
+  grid.addEventListener('change', function(e){
+    var t = e.target;
+    if (!t || t.type !== 'radio') return;
+    state[t.name] = t.value;
+    apply(t.name);
+  });
+
+  buildPanels();
+  buildBreakdown();
+  buildPresets();
+  apply('init');
+
+  /* the page reserves exactly the bar's measured height, which changes with
+     breakpoint and with the breakdown disclosure */
+  function measureBar(){
+    var h = Math.round(barEl.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--bar-h', h + 'px');
+  }
+  function syncBar(){
+    brkBox.open = !narrow.matches;
+    measureBar();
+  }
+  if (window.ResizeObserver) new ResizeObserver(measureBar).observe(barEl);
+  if (narrow.addEventListener) narrow.addEventListener('change', syncBar);
+  else narrow.addListener(syncBar);
+  syncBar();
+})();
+</script>
+</body>
+</html>
